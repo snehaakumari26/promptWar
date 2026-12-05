@@ -694,6 +694,7 @@
     }
 
     const body = document.createElement('div');
+    body.className = 'log-entry-body';
     body.textContent = content;
 
     entry.appendChild(head);
