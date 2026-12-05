@@ -374,7 +374,7 @@ code {
   display: grid;
   grid-template-columns: minmax(320px, 450px) minmax(0, 1fr);
   gap: 14px;
-  align-items: start;
+  align-items: stretch;
   width: 100%;
   scroll-margin-top: 24px;
 }
@@ -387,6 +387,7 @@ code {
 .inspector-pane {
   display: flex;
   flex-direction: column;
+  align-self: start;
   gap: 10px;
   min-width: 0;
   max-width: 100%;
@@ -986,6 +987,7 @@ code {
 .practice-pane {
   display: flex;
   flex-direction: column;
+  align-self: stretch;
   gap: 12px;
   min-width: 0;
   max-width: 100%;
@@ -997,6 +999,9 @@ code {
 }
 
 .code-lab-panel {
+  display: flex;
+  flex-direction: column;
+  flex: 1 0 auto;
   overflow: visible;
   scroll-margin-top: 16px;
 }
@@ -1418,11 +1423,15 @@ code {
 
 .code-editor-wrap {
   padding: 8px 16px 0;
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
 }
 
 .code-editor {
   display: block;
   width: 100%;
+  flex: 1 1 auto;
   margin: 0;
   resize: vertical;
   min-height: 112px;
@@ -1535,6 +1544,14 @@ code {
 
   .inspector-pane {
     position: static;
+  }
+
+  .practice-pane {
+    align-self: auto;
+  }
+
+  .code-lab-panel {
+    flex: initial;
   }
 }
 
