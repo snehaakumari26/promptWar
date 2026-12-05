@@ -303,7 +303,23 @@ code {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: 8px 12px;
+}
+
+.control-cluster {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.control-label {
+  font-family: var(--font-mono);
+  font-size: 0.67rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink-muted);
+  white-space: nowrap;
 }
 
 .theme-switcher,

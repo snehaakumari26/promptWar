@@ -650,7 +650,7 @@
 
     const speaker = document.createElement('span');
     speaker.className = 'log-role';
-    speaker.textContent = role === 'learner' ? 'Learner' : 'Tutor';
+    speaker.textContent = role === 'learner' ? 'Learner' : 'Logic Coach';
     head.appendChild(speaker);
 
     const headActions = document.createElement('div');
@@ -668,7 +668,7 @@
       shareBtn.type = 'button';
       shareBtn.className = 'share-link-btn';
       shareBtn.textContent = 'Share Link';
-      shareBtn.setAttribute('aria-label', 'Copy shareable link for this tutor response');
+      shareBtn.setAttribute('aria-label', 'Copy shareable link for this Logic Coach response');
       shareBtn.addEventListener('click', () => {
         copyShareSnapshot(shareSnapshot, shareBtn);
       });
@@ -695,7 +695,7 @@
       return;
     }
     if (provider === 'gemini') {
-      tutorEngineStatusEl.textContent = 'Gemini Tutor';
+      tutorEngineStatusEl.textContent = 'Gemini Coach';
     } else if (provider === 'fallback') {
       tutorEngineStatusEl.textContent = 'Fallback';
     } else {
@@ -979,7 +979,7 @@
     } catch (err) {
       appendLogEntry(
         'tutor',
-        `Unable to reach the tutor service right now (${err.message}). Please try again.`,
+        `Unable to reach the Logic Coach service right now (${err.message}). Please try again.`,
         null
       );
     } finally {

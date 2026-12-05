@@ -25,7 +25,7 @@
               <h1>BinaryLab</h1>
               <span class="brand-tag">Teach, Don't Tell</span>
             </div>
-            <p class="subtitle">Binary Search Concept Card &amp; Socratic Code Workbench</p>
+            <p class="subtitle">Binary Search Concept Card &amp; Logic Coach Workbench</p>
           </div>
         </div>
 
@@ -35,10 +35,13 @@
             <button type="button" class="theme-btn" data-theme-choice="dark" aria-pressed="false">Dark</button>
             <button type="button" class="theme-btn" data-theme-choice="read" aria-pressed="false">Read</button>
           </div>
-          <div class="lang-switcher" role="group" aria-label="Tutor language">
-            <button type="button" class="lang-btn is-active" data-lang="en" aria-pressed="true">English</button>
-            <button type="button" class="lang-btn" data-lang="hinglish" aria-pressed="false">Hinglish</button>
-            <button type="button" class="lang-btn" data-lang="hi" aria-pressed="false">Hindi</button>
+          <div class="control-cluster">
+            <span class="control-label">Logic Coach Language</span>
+            <div class="lang-switcher" role="group" aria-label="Logic Coach Language">
+              <button type="button" class="lang-btn is-active" data-lang="en" aria-pressed="true">English</button>
+              <button type="button" class="lang-btn" data-lang="hinglish" aria-pressed="false">Hinglish</button>
+              <button type="button" class="lang-btn" data-lang="hi" aria-pressed="false">Hindi</button>
+            </div>
           </div>
         </div>
       </div>
@@ -68,7 +71,7 @@
           <strong id="runStateStatus" class="telemetry-value">Active</strong>
         </div>
         <div id="tutorEngineCell" class="telemetry-cell hidden">
-          <span class="telemetry-label">Engine</span>
+          <span class="telemetry-label">Logic Coach</span>
           <strong id="tutorEngineStatus" class="telemetry-value"></strong>
         </div>
       </section>
@@ -228,12 +231,12 @@
       </aside>
 
       <!-- Right Practice Area -->
-      <section class="practice-pane" aria-label="Socratic Tutor and Code Practice">
+      <section class="practice-pane" aria-label="Logic Coach and Code Practice">
         <section class="panel transcript-panel">
           <div class="panel-header practice-header">
             <div>
               <span class="eyebrow">Reasoning &amp; Feedback</span>
-              <h2>Socratic Tutor Log</h2>
+              <h2>Logic Coach Log</h2>
             </div>
             <div class="practice-header-actions">
               <button id="showSolutionBtn" type="button" class="btn btn-amber btn-sm">
@@ -269,7 +272,7 @@
             </button>
           </div>
 
-          <div id="chatLog" class="tutor-log" role="log" aria-live="polite" aria-label="Socratic tutor log">
+          <div id="chatLog" class="tutor-log" role="log" aria-live="polite" aria-label="Logic Coach log">
             <!-- Structured reasoning entries rendered by app.js -->
           </div>
 
@@ -309,7 +312,7 @@
           </form>
         </section>
 
-        <section class="panel code-lab-panel" aria-label="Code Editor and Tutor Code Review">
+        <section class="panel code-lab-panel" aria-label="Code Editor and Logic Coach Review">
           <div class="panel-header code-lab-header">
             <div>
               <span class="eyebrow">Code Workbench</span>
@@ -352,7 +355,7 @@
           <div class="composer-bar code-lab-footer">
             <span class="composer-hint">Checks bounds, integer mid, ±1 updates, termination &amp; edge cases (uses 1 turn)</span>
             <button id="checkCodeBtn" type="button" class="btn btn-primary">
-              Ask Tutor to Check Code
+              Ask Logic Coach to Check Code
             </button>
           </div>
         </section>
