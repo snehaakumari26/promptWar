@@ -356,10 +356,29 @@ test('Vercel config and Node/DOM isolation checks', () => {
     { src: 'public/**', use: '@vercel/static' },
   ]);
   assert.deepEqual(vercelConfig.routes, [
-    { src: '/api/(.*)', dest: '/api/$1' },
+    { src: '/api/(.*\\.js)', dest: '/api/$1' },
+    { src: '/api/([^/.]+)/?', dest: '/api/$1.js' },
     { src: '/', dest: '/public/index.html' },
     { src: '/(.*)', dest: '/public/$1' },
   ]);
+
+  // Simulate Vercel route matching order for /api/tutor, /api/tutor.js, /, and /app.js
+  function resolveVercelRoute(pathname) {
+    for (const rule of vercelConfig.routes) {
+      const match = new RegExp(`^${rule.src}$`).exec(pathname);
+      if (match) {
+        return rule.dest.replace(/\$(\d+)/g, (_, idx) => match[Number(idx)] || '');
+      }
+    }
+    return null;
+  }
+
+  assert.equal(resolveVercelRoute('/api/tutor'), '/api/tutor.js');
+  assert.equal(resolveVercelRoute('/api/tutor/'), '/api/tutor.js');
+  assert.equal(resolveVercelRoute('/api/tutor.js'), '/api/tutor.js');
+  assert.equal(resolveVercelRoute('/'), '/public/index.html');
+  assert.equal(resolveVercelRoute('/style.css'), '/public/style.css');
+  assert.equal(resolveVercelRoute('/app.js'), '/public/app.js');
 
   // Verify api/ and lib/ never reference document, window, or public/
   const serverDirs = ['api', 'lib'];
