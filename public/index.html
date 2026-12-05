@@ -76,7 +76,7 @@
         </div>
       </section>
 
-      <section class="header-overview" aria-label="About BinaryLab, How It Works, and Feedback">
+      <section class="header-overview" aria-label="About BinaryLab and How It Works">
         <div class="intro-guide-card">
           <p class="intro-description">
             Welcome to <strong>BinaryLab</strong> — a "Teach, Don't Tell" Socratic Binary Search learning companion built to sharpen your step-by-step tracing and code reasoning.
@@ -90,45 +90,6 @@
             </ol>
           </div>
         </div>
-
-        <form id="feedbackForm" class="feedback-card" novalidate aria-label="Visitor feedback form">
-          <div class="feedback-head">
-            <span class="overview-kicker">Feedback</span>
-            <a
-              id="feedbackEmailLink"
-              class="feedback-email-fallback"
-              href="mailto:snehaakumari26@gmail.com?subject=BinaryLab%20Feedback"
-            >
-              snehaakumari26@gmail.com
-            </a>
-          </div>
-          <div class="feedback-fields">
-            <label for="feedbackNameInput" class="sr-only">Your name (optional)</label>
-            <input
-              id="feedbackNameInput"
-              type="text"
-              maxlength="80"
-              placeholder="Your name (optional)"
-            />
-            <label for="feedbackMessageInput" class="sr-only">Feedback message</label>
-            <textarea
-              id="feedbackMessageInput"
-              rows="2"
-              maxlength="1200"
-              placeholder="Share feedback or ideas for BinaryLab..."
-            ></textarea>
-          </div>
-          <div class="feedback-actions">
-            <span id="feedbackStatus" class="feedback-status" aria-live="polite">
-              Opens your email app for <code>snehaakumari26@gmail.com</code>
-            </span>
-            <button id="sendFeedbackBtn" type="submit" class="btn btn-primary btn-sm">
-              Send Feedback
-            </button>
-          </div>
-        </form>
-
-        <p class="topbar-thanks">Thank you for using my website — by Sneha</p>
       </section>
     </header>
 
@@ -416,6 +377,50 @@
         </section>
       </section>
     </main>
+
+    <footer class="site-footer" aria-label="Feedback and Thank-You Note">
+      <form id="feedbackForm" class="feedback-card" novalidate aria-label="Visitor feedback form">
+        <div class="feedback-head">
+          <div class="feedback-title-group">
+            <span class="overview-kicker">Feedback</span>
+            <span class="feedback-subtitle">Have suggestions or ideas? Send a quick email directly.</span>
+          </div>
+          <a
+            id="feedbackEmailLink"
+            class="feedback-email-fallback"
+            href="mailto:snehaakumari26@gmail.com?subject=BinaryLab%20Feedback"
+          >
+            snehaakumari26@gmail.com
+          </a>
+        </div>
+        <div class="feedback-fields">
+          <label for="feedbackNameInput" class="sr-only">Your name (optional)</label>
+          <input
+            id="feedbackNameInput"
+            type="text"
+            maxlength="80"
+            placeholder="Your name (optional)"
+          />
+          <label for="feedbackMessageInput" class="sr-only">Feedback message</label>
+          <textarea
+            id="feedbackMessageInput"
+            rows="2"
+            maxlength="1200"
+            placeholder="Share feedback or ideas for BinaryLab..."
+          ></textarea>
+        </div>
+        <div class="feedback-actions">
+          <span id="feedbackStatus" class="feedback-status" aria-live="polite">
+            Opens your email app for <code>snehaakumari26@gmail.com</code>
+          </span>
+          <button id="sendFeedbackBtn" type="submit" class="btn btn-primary btn-sm">
+            Send Feedback
+          </button>
+        </div>
+      </form>
+
+      <p class="footer-thanks">Thank you for using my website — by Sneha</p>
+    </footer>
   </div>
 
   <script src="/app.js"></script>
