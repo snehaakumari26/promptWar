@@ -7,6 +7,15 @@
   const MAX_ARRAY_LENGTH = 100;
   const SUPPORTED_THEMES = ['light', 'dark', 'read'];
   const THEME_STORAGE_KEY = 'binarylab-theme';
+  const FEEDBACK_EMAIL = 'YOUR_EMAIL@example.com';
+  const FEEDBACK_SUBJECT = 'BinaryLab Feedback';
+
+  function buildFeedbackMailto({ name = '', message = '' } = {}) {
+    const cleanName = String(name || '').trim();
+    const cleanMessage = String(message || '').trim();
+    const body = cleanName ? `From: ${cleanName}\n\n${cleanMessage}` : cleanMessage;
+    return `mailto:${FEEDBACK_EMAIL}?subject=${encodeURIComponent(FEEDBACK_SUBJECT)}&body=${encodeURIComponent(body)}`;
+  }
 
   function normalizeTheme(rawTheme) {
     if (typeof rawTheme !== 'string') return 'light';
@@ -443,6 +452,11 @@
   const tutorEngineStatusEl = document.getElementById('tutorEngineStatus');
   const themeBtnEls = Array.from(document.querySelectorAll('.theme-btn'));
   const langBtnEls = Array.from(document.querySelectorAll('.lang-btn'));
+  const feedbackFormEl = document.getElementById('feedbackForm');
+  const feedbackNameInputEl = document.getElementById('feedbackNameInput');
+  const feedbackMessageInputEl = document.getElementById('feedbackMessageInput');
+  const feedbackStatusEl = document.getElementById('feedbackStatus');
+  const feedbackEmailLinkEl = document.getElementById('feedbackEmailLink');
 
   const problemKickerEl = document.getElementById('problemKicker');
   const targetBadgeEl = document.getElementById('targetBadge');
@@ -1269,6 +1283,40 @@
     activeProblem = createDefaultProblem();
     startNewRun({ clearShareHash: true });
   });
+
+  if (feedbackFormEl) {
+    feedbackFormEl.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const senderName = feedbackNameInputEl ? feedbackNameInputEl.value.trim() : '';
+      const feedbackMsg = feedbackMessageInputEl ? feedbackMessageInputEl.value.trim() : '';
+
+      if (!feedbackMsg) {
+        if (feedbackStatusEl) {
+          feedbackStatusEl.className = 'feedback-status is-warning';
+          feedbackStatusEl.textContent = `Please enter a feedback message first, or email ${FEEDBACK_EMAIL}.`;
+        }
+        if (feedbackMessageInputEl) {
+          feedbackMessageInputEl.focus({ preventScroll: true });
+        }
+        return;
+      }
+
+      const mailtoUrl = buildFeedbackMailto({ name: senderName, message: feedbackMsg });
+      if (feedbackEmailLinkEl) {
+        feedbackEmailLinkEl.href = mailtoUrl;
+      }
+      if (feedbackStatusEl) {
+        feedbackStatusEl.className = 'feedback-status is-success';
+        feedbackStatusEl.textContent = `Email draft ready for ${FEEDBACK_EMAIL} — if your mail app did not open, click the email address above.`;
+      }
+
+      try {
+        window.location.href = mailtoUrl;
+      } catch (_err) {
+        // Fallback mailto link remains populated above
+      }
+    });
+  }
 
   const initialShared = decodeSharePayload(window.location.hash || window.location.search);
   if (initialShared) {

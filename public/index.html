@@ -75,6 +75,61 @@
           <strong id="tutorEngineStatus" class="telemetry-value"></strong>
         </div>
       </section>
+
+      <section class="header-overview" aria-label="About BinaryLab, How It Works, and Feedback">
+        <div class="intro-guide-card">
+          <p class="intro-description">
+            Welcome to <strong>BinaryLab</strong> — a "Teach, Don't Tell" Socratic Binary Search learning companion built to sharpen your step-by-step tracing and code reasoning.
+          </p>
+          <div class="how-it-works">
+            <span class="overview-kicker">How It Works</span>
+            <ol class="how-steps">
+              <li><span class="step-num">1</span><span>Trace or enter a sorted array</span></li>
+              <li><span class="step-num">2</span><span>Get guided Socratic hints &amp; code feedback in 3 turns</span></li>
+              <li><span class="step-num">3</span><span>Check your understanding level &amp; share snapshots</span></li>
+            </ol>
+          </div>
+        </div>
+
+        <form id="feedbackForm" class="feedback-card" novalidate aria-label="Visitor feedback form">
+          <div class="feedback-head">
+            <span class="overview-kicker">Feedback</span>
+            <a
+              id="feedbackEmailLink"
+              class="feedback-email-fallback"
+              href="mailto:YOUR_EMAIL@example.com?subject=BinaryLab%20Feedback"
+            >
+              YOUR_EMAIL@example.com
+            </a>
+          </div>
+          <div class="feedback-fields">
+            <label for="feedbackNameInput" class="sr-only">Your name (optional)</label>
+            <input
+              id="feedbackNameInput"
+              type="text"
+              maxlength="80"
+              placeholder="Your name (optional)"
+            />
+            <label for="feedbackMessageInput" class="sr-only">Feedback message</label>
+            <textarea
+              id="feedbackMessageInput"
+              rows="2"
+              maxlength="1200"
+              placeholder="Share feedback or ideas for BinaryLab..."
+            ></textarea>
+          </div>
+          <div class="feedback-actions">
+            <span id="feedbackStatus" class="feedback-status" aria-live="polite">
+              Opens your email app for <code>YOUR_EMAIL@example.com</code>
+            </span>
+            <button id="sendFeedbackBtn" type="submit" class="btn btn-primary btn-sm">
+              Send Feedback
+            </button>
+          </div>
+        </form>
+
+        <p class="topbar-thanks">Thank you for using my website — by Sneha</p>
+      </section>
     </header>
 
     <main class="workbench-grid">
