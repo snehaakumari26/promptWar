@@ -7,7 +7,7 @@
   const MAX_ARRAY_LENGTH = 100;
   const SUPPORTED_THEMES = ['light', 'dark', 'read'];
   const THEME_STORAGE_KEY = 'binarylab-theme';
-  const FEEDBACK_EMAIL = 'YOUR_EMAIL@example.com';
+  const FEEDBACK_EMAIL = 'snehaakumari26@gmail.com';
   const FEEDBACK_SUBJECT = 'BinaryLab Feedback';
 
   function buildFeedbackMailto({ name = '', message = '' } = {}) {
