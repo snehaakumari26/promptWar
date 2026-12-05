@@ -9,6 +9,8 @@ const { Readable } = require('node:stream');
 const {
   CONCEPT_CARD,
   REFERENCE_ANSWER,
+  createConceptCard,
+  normalizeProblem,
   evaluateRuleBased,
 } = require('../lib/conceptCard');
 const {
@@ -396,4 +398,99 @@ test('Vercel config and Node/DOM isolation checks', () => {
   assert.doesNotThrow(() => {
     require('../public/app.js');
   });
+});
+
+test('Custom Problem: validation, normalization, and clean fallback to default', () => {
+  // Blank / missing falls back cleanly without flagging error
+  const blank = normalizeProblem({ array: '  ', target: '' });
+  assert.deepEqual(blank.array, [3, 8, 12, 17, 23, 31, 38, 42, 56]);
+  assert.equal(blank.target, 31);
+  assert.equal(blank.isCustom, false);
+
+  // Unsorted array falls back safely to default
+  const unsorted = normalizeProblem({ array: '10, 2, 30', target: '10' });
+  assert.deepEqual(unsorted.array, [3, 8, 12, 17, 23, 31, 38, 42, 56]);
+  assert.equal(unsorted.target, 31);
+  assert.equal(unsorted.usedFallback, true);
+  assert.equal(unsorted.isCustom, false);
+
+  // Invalid target or too-short array falls back safely to default
+  const badTarget = normalizeProblem({ array: [2, 5, 9], target: 'abc' });
+  assert.deepEqual(badTarget.array, [3, 8, 12, 17, 23, 31, 38, 42, 56]);
+  assert.equal(badTarget.usedFallback, true);
+
+  const tooShort = normalizeProblem({ array: '42', target: '42' });
+  assert.deepEqual(tooShort.array, [3, 8, 12, 17, 23, 31, 38, 42, 56]);
+  assert.equal(tooShort.usedFallback, true);
+
+  // Valid custom sorted array & target
+  const valid = normalizeProblem({ array: '2, 5, 9, 14, 21', target: '14' });
+  assert.deepEqual(valid.array, [2, 5, 9, 14, 21]);
+  assert.equal(valid.target, 14);
+  assert.equal(valid.isCustom, true);
+  assert.equal(valid.usedFallback, false);
+});
+
+test('Custom Problem: dynamic trace, state machine enforcement, and /api/tutor integration', async () => {
+  const customCard = createConceptCard({ array: [2, 5, 9, 14, 21], target: 14 });
+  assert.equal(customCard.isCustom, true);
+  assert.equal(customCard.finalIndex, 3);
+  assert.equal(customCard.middleElementsInspected, 2);
+
+  // Iter 1: low=0, high=4, mid=2 (9 -> 14 > 9, set low=3)
+  // Iter 2: low=3, high=4, mid=3 (14 -> found at index 3, 2 inspected)
+  const partialMsg = 'Start with low=0, high=4, mid=2, array[2]=9, set low=3.';
+  const s0 = createInitialState();
+  const eval1 = evaluateRuleBased(partialMsg, s0, [], customCard);
+  assert.equal(eval1.classification, 'partial');
+
+  const r1 = applyTurn(s0, { message: partialMsg }, eval1, customCard);
+  assert.equal(r1.action, 'hint_1');
+  assert.equal(r1.state.hintsUsed, 1);
+
+  const completeMsg = 'Then low=3, high=4, mid=3, array[3]=14, target found at index 3. Middle elements inspected: 2.';
+  const eval2 = evaluateRuleBased(completeMsg, r1.state, [partialMsg], customCard);
+  assert.equal(eval2.classification, 'correct');
+
+  const r2 = applyTurn(r1.state, { message: completeMsg }, eval2, customCard);
+  assert.equal(r2.action, 'correct');
+  assert.equal(r2.state.ended, true);
+  assert.equal(r2.summary.understandingLabel, UNDERSTANDING_LABELS.DEVELOPING);
+
+  // Show Solution on custom problem returns custom referenceAnswer and Getting Started
+  const rShow = applyTurn(createInitialState(), { message: '', showSolution: true }, {}, customCard);
+  assert.equal(rShow.action, 'show_solution');
+  assert.equal(rShow.workedSolution, customCard.referenceAnswer);
+  assert.equal(rShow.summary.understandingLabel, UNDERSTANDING_LABELS.GETTING_STARTED);
+
+  // API handler accepts custom problem in fallback mode and falls back cleanly on invalid problem
+  const apiHandler = tutorHandler.createTutorHandler({ apiKey: '' });
+  const customApiRes = await invokeMockApi(apiHandler, {
+    body: {
+      message: 'low=0, high=4, mid=2, array[2]=9, set low=3. low=3, high=4, mid=3, array[3]=14, found at index 3, 2 middle elements inspected.',
+      state: createInitialState(),
+      history: [],
+      problem: { array: [2, 5, 9, 14, 21], target: 14 },
+    },
+  });
+  assert.equal(customApiRes.statusCode, 200);
+  assert.equal(customApiRes.body.action, 'correct');
+  assert.equal(customApiRes.body.problem.isCustom, true);
+  assert.deepEqual(customApiRes.body.problem.array, [2, 5, 9, 14, 21]);
+  assert.equal(customApiRes.body.problem.target, 14);
+  assert.equal(customApiRes.body.summary.understandingLabel, UNDERSTANDING_LABELS.DEMONSTRATED);
+
+  const invalidProblemApiRes = await invokeMockApi(apiHandler, {
+    body: {
+      message: FULL_CORRECT_MESSAGE,
+      state: createInitialState(),
+      history: [],
+      problem: { array: '99, 1, 5', target: 'abc' },
+    },
+  });
+  assert.equal(invalidProblemApiRes.statusCode, 200);
+  assert.equal(invalidProblemApiRes.body.problem.usedFallback, true);
+  assert.deepEqual(invalidProblemApiRes.body.problem.array, [3, 8, 12, 17, 23, 31, 38, 42, 56]);
+  assert.equal(invalidProblemApiRes.body.problem.target, 31);
+  assert.equal(invalidProblemApiRes.body.action, 'correct');
 });

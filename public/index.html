@@ -32,14 +32,14 @@
       <aside class="problem-pane" aria-label="Pinned Practice Problem">
         <section class="card problem-card">
           <div class="card-top-row">
-            <span class="section-kicker">Practice Problem · Pinned</span>
-            <span class="target-badge">Target: 31</span>
+            <span id="problemKicker" class="section-kicker">Practice Problem · Pinned</span>
+            <span id="targetBadge" class="target-badge">Target: 31</span>
           </div>
 
           <h2 class="problem-title">Trace Binary Search</h2>
 
           <div class="array-header-row">
-            <span class="array-caption">Sorted Array (0-based indices 0–8)</span>
+            <span id="arrayCaption" class="array-caption">Sorted Array (0-based indices 0–8)</span>
             <button
               id="scratchpadToggleBtn"
               type="button"
@@ -61,69 +61,23 @@
           </div>
 
           <div id="arrayGrid" class="array-grid" role="table" aria-label="Sorted array values and 0-based indices">
-            <button type="button" class="array-tile" data-index="0" role="cell" aria-label="Index 0, value 3">
-              <span class="tile-markers" aria-hidden="true"></span>
-              <span class="tile-val">3</span>
-              <span class="tile-idx">0</span>
-            </button>
-            <button type="button" class="array-tile" data-index="1" role="cell" aria-label="Index 1, value 8">
-              <span class="tile-markers" aria-hidden="true"></span>
-              <span class="tile-val">8</span>
-              <span class="tile-idx">1</span>
-            </button>
-            <button type="button" class="array-tile" data-index="2" role="cell" aria-label="Index 2, value 12">
-              <span class="tile-markers" aria-hidden="true"></span>
-              <span class="tile-val">12</span>
-              <span class="tile-idx">2</span>
-            </button>
-            <button type="button" class="array-tile" data-index="3" role="cell" aria-label="Index 3, value 17">
-              <span class="tile-markers" aria-hidden="true"></span>
-              <span class="tile-val">17</span>
-              <span class="tile-idx">3</span>
-            </button>
-            <button type="button" class="array-tile" data-index="4" role="cell" aria-label="Index 4, value 23">
-              <span class="tile-markers" aria-hidden="true"></span>
-              <span class="tile-val">23</span>
-              <span class="tile-idx">4</span>
-            </button>
-            <button type="button" class="array-tile" data-index="5" role="cell" aria-label="Index 5, value 31">
-              <span class="tile-markers" aria-hidden="true"></span>
-              <span class="tile-val">31</span>
-              <span class="tile-idx">5</span>
-            </button>
-            <button type="button" class="array-tile" data-index="6" role="cell" aria-label="Index 6, value 38">
-              <span class="tile-markers" aria-hidden="true"></span>
-              <span class="tile-val">38</span>
-              <span class="tile-idx">6</span>
-            </button>
-            <button type="button" class="array-tile" data-index="7" role="cell" aria-label="Index 7, value 42">
-              <span class="tile-markers" aria-hidden="true"></span>
-              <span class="tile-val">42</span>
-              <span class="tile-idx">7</span>
-            </button>
-            <button type="button" class="array-tile" data-index="8" role="cell" aria-label="Index 8, value 56">
-              <span class="tile-markers" aria-hidden="true"></span>
-              <span class="tile-val">56</span>
-              <span class="tile-idx">8</span>
-            </button>
+            <!-- Array tiles rendered dynamically by app.js -->
           </div>
 
           <section id="visualTracePanel" class="visual-trace-panel hidden" aria-live="polite" aria-label="Step-by-Step Visual Trace">
             <div class="visual-trace-header">
               <span class="visual-trace-title">Step-by-Step Visual Trace</span>
-              <span class="visual-trace-path">mid = 4 → 6 → 5</span>
+              <span id="visualTracePath" class="visual-trace-path">mid = 4 → 6 → 5</span>
             </div>
-            <div class="trace-buttons" role="group" aria-label="Select iteration to visualize">
-              <button type="button" class="trace-btn" data-iter="1">Iter 1</button>
-              <button type="button" class="trace-btn" data-iter="2">Iter 2</button>
-              <button type="button" class="trace-btn" data-iter="3">Iter 3</button>
+            <div id="traceButtons" class="trace-buttons" role="group" aria-label="Select iteration to visualize">
+              <!-- Trace buttons rendered dynamically by app.js -->
             </div>
             <p id="visualTraceCaption" class="visual-trace-caption"></p>
           </section>
 
           <div class="task-box">
             <h3>Your Task</h3>
-            <p>
+            <p id="taskPrompt">
               Explain how Binary Search locates <strong>31</strong>: include initial
               <code>low</code> and <code>high</code>, each <code>mid</code> index and value,
               every <code>low</code>/<code>high</code> update, the final index, and the number
@@ -131,12 +85,45 @@
             </p>
           </div>
 
+          <details id="customProblemDrawer" class="custom-problem-drawer">
+            <summary>Custom Problem (Optional)</summary>
+            <form id="customProblemForm" class="custom-problem-body" novalidate>
+              <div class="field-group">
+                <label for="customArrayInput">Sorted Array (2–15 numbers, comma-separated)</label>
+                <input
+                  id="customArrayInput"
+                  type="text"
+                  inputmode="text"
+                  placeholder="3, 8, 12, 17, 23, 31, 38, 42, 56"
+                />
+              </div>
+              <div class="field-group">
+                <label for="customTargetInput">Target Value</label>
+                <input
+                  id="customTargetInput"
+                  type="text"
+                  inputmode="decimal"
+                  placeholder="31"
+                />
+              </div>
+              <div class="custom-problem-actions">
+                <button id="applyCustomBtn" type="submit" class="btn btn-primary btn-sm">
+                  Apply Custom Problem
+                </button>
+                <button id="resetDefaultBtn" type="button" class="btn btn-secondary btn-sm">
+                  Reset to Default
+                </button>
+              </div>
+              <p id="customProblemFeedback" class="custom-feedback hidden" aria-live="polite"></p>
+            </form>
+          </details>
+
           <details class="learning-notes">
             <summary>Learning Notes (Concept Card Reference)</summary>
             <div class="notes-body">
               <div class="note-item">
                 <strong>Prerequisite &amp; Indexing</strong>
-                <p>Binary Search requires a sorted array. With 9 elements and 0-based indexing, indices span <code>0</code> to <code>8</code>.</p>
+                <p>Binary Search requires a sorted array. Indices span <code>0</code> to <code>array.length - 1</code> using 0-based indexing.</p>
               </div>
               <div class="note-item">
                 <strong>Middle Index Formula</strong>

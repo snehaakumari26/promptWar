@@ -7,9 +7,10 @@
 
   const MAX_TURNS = 3;
   const MAX_HINTS = 2;
-
-  const INITIAL_WELCOME =
-    'Walk me through how Binary Search finds 31 in [3, 8, 12, 17, 23, 31, 38, 42, 56]. Include your initial low/high, each mid index & value, low/high updates, final index, and how many middle elements are inspected.';
+  const MIN_ARRAY_LENGTH = 2;
+  const MAX_ARRAY_LENGTH = 15;
+  const DEFAULT_ARRAY = [3, 8, 12, 17, 23, 31, 38, 42, 56];
+  const DEFAULT_TARGET = 31;
 
   const ACTION_META = {
     clarify: { label: 'Clarification', className: 'tag-clarify' },
@@ -22,33 +23,149 @@
     auto_reveal: { label: 'Turn 3 Solution', className: 'tag-solution' },
   };
 
-  // Exact ground truth steps for the post-reveal Step-by-Step Visual Trace
-  const VISUAL_TRACE_STEPS = {
-    1: {
-      low: 0,
-      mid: 4,
-      high: 8,
-      discarded: [],
-      found: false,
-      caption: 'Iter 1: low=0, high=8, mid=4, array[4]=23 -> 31 > 23, set low=5.',
-    },
-    2: {
-      low: 5,
-      mid: 6,
-      high: 8,
-      discarded: [0, 1, 2, 3, 4],
-      found: false,
-      caption: 'Iter 2: low=5, high=8, mid=6, array[6]=38 -> 31 < 38, set high=5.',
-    },
-    3: {
-      low: 5,
-      mid: 5,
-      high: 5,
-      discarded: [0, 1, 2, 3, 4, 6, 7, 8],
-      found: true,
-      caption: 'Iter 3: low=5, high=5, mid=5, array[5]=31 -> Target found at index 5 (3 middle elements inspected).',
-    },
-  };
+  function createDefaultProblem() {
+    return {
+      array: [...DEFAULT_ARRAY],
+      target: DEFAULT_TARGET,
+      isCustom: false,
+    };
+  }
+
+  function parseCustomProblemInputs(rawArrayStr, rawTargetStr) {
+    const cleanedArray = String(rawArrayStr || '')
+      .trim()
+      .replace(/^\[/, '')
+      .replace(/\]$/, '')
+      .trim();
+    const cleanedTarget = String(rawTargetStr || '').trim();
+
+    if (!cleanedArray && !cleanedTarget) {
+      return {
+        ...createDefaultProblem(),
+        usedFallback: true,
+        reason: 'Inputs were blank; using the default problem ([3, 8, 12, 17, 23, 31, 38, 42, 56], target 31).',
+      };
+    }
+
+    const tokens = cleanedArray ? cleanedArray.split(/[\s,]+/).filter(Boolean) : [];
+    const parsedNums = [];
+    let arrayValid = tokens.length >= MIN_ARRAY_LENGTH && tokens.length <= MAX_ARRAY_LENGTH;
+
+    if (arrayValid) {
+      for (const token of tokens) {
+        const num = Number(token);
+        if (!Number.isFinite(num)) {
+          arrayValid = false;
+          break;
+        }
+        parsedNums.push(num);
+      }
+    }
+
+    if (arrayValid) {
+      for (let i = 1; i < parsedNums.length; i += 1) {
+        if (parsedNums[i] < parsedNums[i - 1]) {
+          arrayValid = false;
+          break;
+        }
+      }
+    }
+
+    const parsedTarget = cleanedTarget === '' ? NaN : Number(cleanedTarget);
+    const targetValid = Number.isFinite(parsedTarget);
+
+    if (!arrayValid || !targetValid) {
+      let reason = 'Custom input was invalid; fell back to the default problem.';
+      if (!arrayValid) {
+        reason = `Array must contain ${MIN_ARRAY_LENGTH}–${MAX_ARRAY_LENGTH} sorted numbers in ascending order; fell back to default.`;
+      } else if (!targetValid) {
+        reason = 'Target must be a valid number; fell back to default.';
+      }
+      return {
+        ...createDefaultProblem(),
+        usedFallback: true,
+        reason,
+      };
+    }
+
+    const matchesDefault =
+      parsedTarget === DEFAULT_TARGET &&
+      parsedNums.length === DEFAULT_ARRAY.length &&
+      parsedNums.every((val, idx) => val === DEFAULT_ARRAY[idx]);
+
+    return {
+      array: parsedNums,
+      target: parsedTarget,
+      isCustom: !matchesDefault,
+      usedFallback: false,
+      reason: matchesDefault
+        ? 'Matched the default problem ([3, 8, 12, 17, 23, 31, 38, 42, 56], target 31).'
+        : `Custom problem applied (${parsedNums.length} elements, target ${parsedTarget}).`,
+    };
+  }
+
+  function computeVisualTraceSteps(array, target) {
+    let low = 0;
+    let high = array.length - 1;
+    const steps = {};
+    let iter = 1;
+
+    while (low <= high) {
+      const mid = Math.floor((low + high) / 2);
+      const midVal = array[mid];
+      const discarded = [];
+      for (let i = 0; i < array.length; i += 1) {
+        if (i < low || i > high) discarded.push(i);
+      }
+
+      if (midVal === target) {
+        const foundDiscarded = [];
+        for (let i = 0; i < array.length; i += 1) {
+          if (i !== mid) foundDiscarded.push(i);
+        }
+        steps[iter] = {
+          low,
+          mid,
+          high,
+          discarded: foundDiscarded,
+          found: true,
+          caption: `Iter ${iter}: low=${low}, high=${high}, mid=${mid}, array[${mid}]=${midVal} -> Target found at index ${mid} (${iter} middle element${iter === 1 ? '' : 's'} inspected).`,
+        };
+        break;
+      }
+
+      if (target > midVal) {
+        const nextLow = mid + 1;
+        steps[iter] = {
+          low,
+          mid,
+          high,
+          discarded,
+          found: false,
+          caption: `Iter ${iter}: low=${low}, high=${high}, mid=${mid}, array[${mid}]=${midVal} -> ${target} > ${midVal}, set low=${nextLow}.`,
+        };
+        low = nextLow;
+      } else {
+        const nextHigh = mid - 1;
+        steps[iter] = {
+          low,
+          mid,
+          high,
+          discarded,
+          found: false,
+          caption: `Iter ${iter}: low=${low}, high=${high}, mid=${mid}, array[${mid}]=${midVal} -> ${target} < ${midVal}, set high=${nextHigh}.`,
+        };
+        high = nextHigh;
+      }
+      iter += 1;
+    }
+
+    return steps;
+  }
+
+  function buildWelcomePrompt(problem) {
+    return `Walk me through how Binary Search locates ${problem.target} in ${JSON.stringify(problem.array)}. Include your initial low/high, each mid index & value, low/high updates, final outcome, and how many middle elements are inspected.`;
+  }
 
   function createFreshState() {
     return {
@@ -64,6 +181,8 @@
     };
   }
 
+  let activeProblem = createDefaultProblem();
+  let visualTraceSteps = computeVisualTraceSteps(activeProblem.array, activeProblem.target);
   let runState = createFreshState();
   let chatHistory = [];
   let isSubmitting = false;
@@ -90,15 +209,27 @@
   const runStateStatusEl = document.getElementById('runStateStatus');
   const providerBadgeEl = document.getElementById('providerBadge');
 
+  const problemKickerEl = document.getElementById('problemKicker');
+  const targetBadgeEl = document.getElementById('targetBadge');
+  const arrayCaptionEl = document.getElementById('arrayCaption');
+  const taskPromptEl = document.getElementById('taskPrompt');
   const arrayGridEl = document.getElementById('arrayGrid');
-  const tileEls = Array.from(arrayGridEl.querySelectorAll('.array-tile'));
+  let tileEls = [];
+
+  const customProblemFormEl = document.getElementById('customProblemForm');
+  const customArrayInputEl = document.getElementById('customArrayInput');
+  const customTargetInputEl = document.getElementById('customTargetInput');
+  const resetDefaultBtnEl = document.getElementById('resetDefaultBtn');
+  const customProblemFeedbackEl = document.getElementById('customProblemFeedback');
+
   const scratchpadToggleBtnEl = document.getElementById('scratchpadToggleBtn');
   const scratchpadToolbarEl = document.getElementById('scratchpadToolbar');
   const brushBtnEls = Array.from(document.querySelectorAll('.brush-btn'));
   const clearScratchpadBtnEl = document.getElementById('clearScratchpadBtn');
 
   const visualTracePanelEl = document.getElementById('visualTracePanel');
-  const traceBtnEls = Array.from(document.querySelectorAll('.trace-btn'));
+  const visualTracePathEl = document.getElementById('visualTracePath');
+  const traceButtonsEl = document.getElementById('traceButtons');
   const visualTraceCaptionEl = document.getElementById('visualTraceCaption');
 
   const summaryPanelEl = document.getElementById('summaryPanel');
@@ -107,6 +238,93 @@
   const summaryNextStepEl = document.getElementById('summaryNextStep');
   const workedSolutionBoxEl = document.getElementById('workedSolutionBox');
   const workedSolutionTextEl = document.getElementById('workedSolutionText');
+
+  function showCustomFeedback(text, isWarning = false) {
+    if (!text) {
+      customProblemFeedbackEl.textContent = '';
+      customProblemFeedbackEl.classList.add('hidden');
+      customProblemFeedbackEl.classList.remove('is-warning');
+      return;
+    }
+    customProblemFeedbackEl.textContent = text;
+    customProblemFeedbackEl.classList.toggle('is-warning', isWarning);
+    customProblemFeedbackEl.classList.remove('hidden');
+  }
+
+  function renderProblemCard() {
+    const arr = activeProblem.array;
+    const target = activeProblem.target;
+    const maxIdx = arr.length - 1;
+
+    problemKickerEl.textContent = activeProblem.isCustom
+      ? 'Practice Problem · Custom'
+      : 'Practice Problem · Pinned';
+    targetBadgeEl.textContent = `Target: ${target}`;
+    arrayCaptionEl.textContent = `Sorted Array (0-based indices 0–${maxIdx})`;
+
+    taskPromptEl.textContent = `Explain how Binary Search locates ${target}: include initial low and high (0 and ${maxIdx}), each mid index and value, every low/high update, the final outcome, and the number of middle elements inspected.`;
+    learnerInputEl.placeholder = `Write out your step-by-step trace for locating ${target} (initial low/high, each mid index & value, updates, final outcome, middle elements inspected)...`;
+
+    const cols = Math.min(arr.length, 9);
+    arrayGridEl.style.gridTemplateColumns = `repeat(${cols}, minmax(0, 1fr))`;
+    arrayGridEl.innerHTML = '';
+
+    tileEls = arr.map((val, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'array-tile';
+      btn.dataset.index = String(idx);
+      btn.setAttribute('role', 'cell');
+      btn.setAttribute('aria-label', `Index ${idx}, value ${val}`);
+
+      const markers = document.createElement('span');
+      markers.className = 'tile-markers';
+      markers.setAttribute('aria-hidden', 'true');
+
+      const valSpan = document.createElement('span');
+      valSpan.className = 'tile-val';
+      valSpan.textContent = String(val);
+
+      const idxSpan = document.createElement('span');
+      idxSpan.className = 'tile-idx';
+      idxSpan.textContent = String(idx);
+
+      btn.appendChild(markers);
+      btn.appendChild(valSpan);
+      btn.appendChild(idxSpan);
+
+      btn.addEventListener('click', () => {
+        if (!scratchpadEnabled || (runState.ended && runState.solutionRevealed)) {
+          return;
+        }
+        scratchpadMarks[activeBrush] = scratchpadMarks[activeBrush] === idx ? null : idx;
+        renderArrayTiles();
+      });
+
+      arrayGridEl.appendChild(btn);
+      return btn;
+    });
+
+    visualTraceSteps = computeVisualTraceSteps(arr, target);
+    const iterKeys = Object.keys(visualTraceSteps).map(Number);
+    const midPath = iterKeys.map((k) => visualTraceSteps[k].mid).join(' → ');
+    visualTracePathEl.textContent = midPath ? `mid = ${midPath}` : '';
+
+    traceButtonsEl.innerHTML = '';
+    iterKeys.forEach((iterNum) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'trace-btn';
+      btn.dataset.iter = String(iterNum);
+      btn.textContent = `Iter ${iterNum}`;
+      btn.addEventListener('click', () => {
+        if (!(runState.ended && runState.solutionRevealed)) return;
+        activeTraceIter = iterNum;
+        updateVisualTraceUI();
+      });
+      traceButtonsEl.appendChild(btn);
+    });
+  }
 
   function appendNotebookEntry(role, content, actionTag) {
     const entry = document.createElement('article');
@@ -204,13 +422,13 @@
 
   function renderArrayTiles() {
     const showVisualTrace = Boolean(
-      runState.ended && runState.solutionRevealed && activeTraceIter
+      runState.ended && runState.solutionRevealed && activeTraceIter && visualTraceSteps[activeTraceIter]
     );
 
     arrayGridEl.classList.toggle('is-scratchpad', scratchpadEnabled && !showVisualTrace);
 
     if (showVisualTrace) {
-      const step = VISUAL_TRACE_STEPS[activeTraceIter];
+      const step = visualTraceSteps[activeTraceIter];
       tileEls.forEach((tile) => {
         const idx = Number(tile.dataset.index);
         const isDiscarded = step.discarded.includes(idx);
@@ -231,7 +449,6 @@
       return;
     }
 
-    // Scratchpad or default clean view
     tileEls.forEach((tile) => {
       const idx = Number(tile.dataset.index);
       tile.classList.remove('is-discarded', 'is-in-range', 'is-mid', 'is-found');
@@ -266,24 +483,27 @@
   }
 
   function updateVisualTraceUI() {
-    const showPanel = Boolean(runState.ended && runState.solutionRevealed);
+    const hasSteps = Object.keys(visualTraceSteps).length > 0;
+    const showPanel = Boolean(runState.ended && runState.solutionRevealed && hasSteps);
     visualTracePanelEl.classList.toggle('hidden', !showPanel);
+
+    const traceBtns = Array.from(traceButtonsEl.querySelectorAll('.trace-btn'));
 
     if (!showPanel) {
       activeTraceIter = null;
       visualTraceCaptionEl.textContent = '';
-      traceBtnEls.forEach((btn) => btn.classList.remove('is-active'));
+      traceBtns.forEach((btn) => btn.classList.remove('is-active'));
       renderArrayTiles();
       return;
     }
 
-    if (!activeTraceIter) {
+    if (!activeTraceIter || !visualTraceSteps[activeTraceIter]) {
       activeTraceIter = 1;
     }
 
-    const step = VISUAL_TRACE_STEPS[activeTraceIter];
+    const step = visualTraceSteps[activeTraceIter];
     visualTraceCaptionEl.textContent = step.caption;
-    traceBtnEls.forEach((btn) => {
+    traceBtns.forEach((btn) => {
       btn.classList.toggle('is-active', Number(btn.dataset.iter) === activeTraceIter);
     });
 
@@ -352,6 +572,10 @@
           showSolution,
           state: runState,
           history: chatHistory,
+          problem: {
+            array: activeProblem.array,
+            target: activeProblem.target,
+          },
         }),
       });
 
@@ -400,16 +624,41 @@
     scratchpadMarks = { L: null, M: null, H: null };
     activeTraceIter = null;
 
+    renderProblemCard();
     chatLogEl.innerHTML = '';
     learnerInputEl.value = '';
     renderSummary(null, null);
     updateProviderBadge(null);
-    appendNotebookEntry('tutor', INITIAL_WELCOME, null);
+    appendNotebookEntry('tutor', buildWelcomePrompt(activeProblem), null);
     updateVisualTraceUI();
     updateScratchpadUI();
     updateStatusUI();
     learnerInputEl.focus();
   }
+
+  // Custom problem events
+  customProblemFormEl.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const parsed = parseCustomProblemInputs(
+      customArrayInputEl.value,
+      customTargetInputEl.value
+    );
+    activeProblem = {
+      array: parsed.array,
+      target: parsed.target,
+      isCustom: parsed.isCustom,
+    };
+    showCustomFeedback(parsed.reason, parsed.usedFallback);
+    startNewRun();
+  });
+
+  resetDefaultBtnEl.addEventListener('click', () => {
+    activeProblem = createDefaultProblem();
+    customArrayInputEl.value = '';
+    customTargetInputEl.value = '';
+    showCustomFeedback('Reset to default problem ([3, 8, 12, 17, 23, 31, 38, 42, 56], target 31).', false);
+    startNewRun();
+  });
 
   // Scratchpad events
   scratchpadToggleBtnEl.addEventListener('click', () => {
@@ -428,26 +677,6 @@
   clearScratchpadBtnEl.addEventListener('click', () => {
     scratchpadMarks = { L: null, M: null, H: null };
     renderArrayTiles();
-  });
-
-  tileEls.forEach((tile) => {
-    tile.addEventListener('click', () => {
-      if (!scratchpadEnabled || (runState.ended && runState.solutionRevealed)) {
-        return;
-      }
-      const idx = Number(tile.dataset.index);
-      scratchpadMarks[activeBrush] = scratchpadMarks[activeBrush] === idx ? null : idx;
-      renderArrayTiles();
-    });
-  });
-
-  // Visual Trace controller events (only active when unlocked)
-  traceBtnEls.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      if (!(runState.ended && runState.solutionRevealed)) return;
-      activeTraceIter = Number(btn.dataset.iter);
-      updateVisualTraceUI();
-    });
   });
 
   // Form & action button events

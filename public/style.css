@@ -483,7 +483,7 @@ code {
 
 .trace-buttons {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(72px, 1fr));
   gap: 6px;
   margin-bottom: 8px;
 }
@@ -538,6 +538,90 @@ code {
   margin: 0;
   font-size: 0.89rem;
   color: var(--ink);
+}
+
+.custom-problem-drawer {
+  border: 1px solid var(--border-stone);
+  border-radius: 10px;
+  background: var(--surface-tint);
+  margin-bottom: 10px;
+}
+
+.custom-problem-drawer summary {
+  cursor: pointer;
+  padding: 10px 13px;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--ink);
+  list-style-position: inside;
+}
+
+.custom-problem-drawer summary:focus-visible {
+  outline: 2px solid var(--teal);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+
+.custom-problem-body {
+  padding: 10px 13px 13px;
+  border-top: 1px solid var(--border-stone);
+  display: grid;
+  gap: 10px;
+}
+
+.field-group {
+  display: grid;
+  gap: 4px;
+}
+
+.field-group label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+
+.field-group input {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  color: var(--ink);
+  background: #FFFFFF;
+}
+
+.field-group input:focus {
+  outline: 2px solid var(--teal);
+  outline-offset: 1px;
+  border-color: var(--teal);
+}
+
+.custom-problem-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.btn-sm {
+  padding: 6px 11px;
+  font-size: 0.8rem;
+}
+
+.custom-feedback {
+  margin: 0;
+  font-size: 0.78rem;
+  padding: 7px 10px;
+  border-radius: 8px;
+  background: var(--teal-soft);
+  border: 1px solid var(--teal-border);
+  color: var(--teal);
+}
+
+.custom-feedback.is-warning {
+  background: var(--amber-soft);
+  border-color: var(--amber-border);
+  color: var(--amber-ink);
 }
 
 .learning-notes {
