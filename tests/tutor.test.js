@@ -345,3 +345,36 @@ test('Concept card ground truth and frontend key hygiene checks', () => {
     assert.doesNotMatch(content, /GEMINI_API_KEY|X-goog-api-key|AIza[0-9A-Za-z_-]{10,}/);
   }
 });
+
+test('Vercel config and Node/DOM isolation checks', () => {
+  const vercelConfig = JSON.parse(
+    fs.readFileSync(path.join(__dirname, '..', 'vercel.json'), 'utf8')
+  );
+  assert.equal(vercelConfig.version, 2);
+  assert.deepEqual(vercelConfig.builds, [
+    { src: 'api/*.js', use: '@vercel/node' },
+    { src: 'public/**', use: '@vercel/static' },
+  ]);
+  assert.deepEqual(vercelConfig.routes, [
+    { src: '/api/(.*)', dest: '/api/$1' },
+    { src: '/', dest: '/public/index.html' },
+    { src: '/(.*)', dest: '/public/$1' },
+  ]);
+
+  // Verify api/ and lib/ never reference document, window, or public/
+  const serverDirs = ['api', 'lib'];
+  for (const dir of serverDirs) {
+    const fullDir = path.join(__dirname, '..', dir);
+    for (const entry of fs.readdirSync(fullDir)) {
+      if (!entry.endsWith('.js')) continue;
+      const src = fs.readFileSync(path.join(fullDir, entry), 'utf8');
+      assert.doesNotMatch(src, /\b(document|window)\b/);
+      assert.doesNotMatch(src, /['"`][^'"`]*\bpublic\//);
+    }
+  }
+
+  // Verify public/app.js does not throw ReferenceError if loaded in Node
+  assert.doesNotThrow(() => {
+    require('../public/app.js');
+  });
+});

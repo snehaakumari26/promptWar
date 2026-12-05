@@ -1,6 +1,10 @@
 (() => {
   'use strict';
 
+  if (typeof window === 'undefined' || typeof document === 'undefined') {
+    return;
+  }
+
   const MAX_TURNS = 3;
   const MAX_HINTS = 2;
 
