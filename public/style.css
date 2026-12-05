@@ -155,16 +155,16 @@ code {
   width: 100%;
   max-width: 1280px;
   margin: 0 auto;
-  padding: 14px 18px 28px;
+  padding: 12px 16px 20px;
 }
 
 /* Top Bar */
 .topbar {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  padding: 14px 16px;
-  margin-bottom: 18px;
+  gap: 8px;
+  padding: 10px 14px;
+  margin-bottom: 14px;
   background: var(--panel);
   border: 1px solid var(--border);
   border-radius: var(--radius);
@@ -177,7 +177,7 @@ code {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 12px 16px;
+  gap: 10px 14px;
 }
 
 .brand {
@@ -351,8 +351,8 @@ code {
 /* Main Workbench Layout */
 .workbench-grid {
   display: grid;
-  grid-template-columns: minmax(310px, 430px) minmax(0, 1fr);
-  gap: 18px;
+  grid-template-columns: minmax(320px, 450px) minmax(0, 1fr);
+  gap: 14px;
   align-items: start;
   width: 100%;
 }
@@ -364,7 +364,7 @@ code {
 
 .inspector-pane {
   position: sticky;
-  top: 16px;
+  top: 12px;
   min-width: 0;
 }
 
@@ -378,15 +378,15 @@ code {
 }
 
 .inspector-panel {
-  padding: 18px;
+  padding: 14px 16px;
 }
 
 .panel-header {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 14px;
+  gap: 10px;
+  margin-bottom: 10px;
 }
 
 .eyebrow {
@@ -560,7 +560,7 @@ code {
   display: grid;
   grid-template-columns: repeat(9, minmax(0, 1fr));
   gap: 5px;
-  margin-bottom: 14px;
+  margin-bottom: 10px;
 }
 
 .array-grid.is-compact {
@@ -777,16 +777,16 @@ code {
 
 /* Task & Accordions */
 .task-block {
-  padding: 12px 13px;
+  padding: 10px 12px;
   background: var(--recessed);
   border: 1px solid var(--border-subtle);
   border-radius: 10px;
-  margin-bottom: 10px;
+  margin-bottom: 8px;
 }
 
 .task-block p {
   margin: 3px 0 0;
-  font-size: 0.87rem;
+  font-size: 0.85rem;
   color: var(--ink);
 }
 
@@ -794,7 +794,7 @@ code {
   border: 1px solid var(--border);
   border-radius: 10px;
   background: var(--panel);
-  margin-bottom: 10px;
+  margin-bottom: 8px;
 }
 
 .accordion:last-child {
@@ -803,8 +803,8 @@ code {
 
 .accordion summary {
   cursor: pointer;
-  padding: 10px 13px;
-  font-size: 0.84rem;
+  padding: 8px 12px;
+  font-size: 0.83rem;
   font-weight: 600;
   color: var(--ink);
   list-style-position: inside;
@@ -889,7 +889,7 @@ code {
 .practice-pane {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 12px;
   min-width: 0;
   max-width: 100%;
 }
@@ -901,7 +901,7 @@ code {
 
 .practice-header,
 .code-lab-header {
-  padding: 14px 18px;
+  padding: 10px 16px;
   margin-bottom: 0;
   border-bottom: 1px solid var(--border-subtle);
   background: var(--panel);
@@ -918,13 +918,13 @@ code {
 
 /* Structured Tutor Reasoning Log */
 .tutor-log {
-  padding: 16px 18px;
-  max-height: 360px;
-  min-height: 220px;
+  padding: 12px 16px;
+  max-height: 250px;
+  min-height: 96px;
   overflow-y: auto;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
   background: var(--canvas);
 }
 
@@ -1204,7 +1204,7 @@ code {
 
 /* Trace Composer */
 .trace-composer {
-  padding: 14px 18px 16px;
+  padding: 10px 16px 12px;
   background: var(--panel);
   border-top: 1px solid var(--border-subtle);
 }
@@ -1212,12 +1212,12 @@ code {
 .trace-composer textarea {
   width: 100%;
   resize: vertical;
-  min-height: 74px;
-  padding: 10px 12px;
+  min-height: 52px;
+  padding: 8px 10px;
   border: 1px solid var(--border);
   border-radius: 8px;
   font-family: var(--font-sans);
-  font-size: 0.9rem;
+  font-size: 0.88rem;
   color: var(--ink);
   background: var(--canvas);
 }
@@ -1267,24 +1267,24 @@ code {
 }
 
 .code-question-group {
-  padding: 12px 18px 0;
+  padding: 10px 16px 0;
   display: grid;
-  gap: 5px;
+  gap: 4px;
 }
 
 .code-question-group label {
-  font-size: 0.76rem;
+  font-size: 0.75rem;
   font-weight: 600;
   color: var(--ink-muted);
 }
 
 .code-question-group input {
   width: 100%;
-  padding: 8px 11px;
+  padding: 7px 10px;
   border: 1px solid var(--border);
   border-radius: 8px;
   font-family: var(--font-sans);
-  font-size: 0.85rem;
+  font-size: 0.84rem;
   color: var(--ink);
   background: var(--canvas);
 }
@@ -1302,7 +1302,7 @@ code {
 }
 
 .code-editor-wrap {
-  padding: 12px 18px 0;
+  padding: 8px 16px 0;
 }
 
 .code-editor {
@@ -1310,13 +1310,13 @@ code {
   width: 100%;
   margin: 0;
   resize: vertical;
-  min-height: 170px;
-  padding: 12px 14px;
+  min-height: 112px;
+  padding: 9px 11px;
   border: 1px solid var(--border);
   border-radius: 8px;
   font-family: var(--font-mono);
-  font-size: 0.82rem;
-  line-height: 1.55;
+  font-size: 0.81rem;
+  line-height: 1.5;
   color: var(--ink);
   background: var(--canvas);
   tab-size: 4;
@@ -1335,7 +1335,7 @@ code {
 }
 
 .code-lab-footer {
-  padding: 10px 18px 16px;
+  padding: 8px 16px 12px;
   margin-top: 0;
 }
 
