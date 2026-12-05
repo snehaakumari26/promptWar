@@ -636,7 +636,7 @@
       showShareToast('Shareable Q&A link copied to clipboard.', shareUrl, false);
     } else {
       showShareToast('Clipboard unavailable — copy this Q&A link:', shareUrl, true);
-      shareUrlOutputEl.focus();
+      shareUrlOutputEl.focus({ preventScroll: true });
       shareUrlOutputEl.select();
     }
   }
@@ -1236,7 +1236,7 @@
   insertTemplateBtnEl.addEventListener('click', () => {
     if (runState.ended || isSubmitting) return;
     codeEditorEl.value = buildStarterTemplate(codeLanguageSelectEl.value, activeProblem);
-    codeEditorEl.focus();
+    codeEditorEl.focus({ preventScroll: true });
   });
 
   codeEditorEl.addEventListener('keydown', (event) => {
