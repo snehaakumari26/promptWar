@@ -1226,6 +1226,37 @@
     renderArrayTiles();
   });
 
+  function isPrimarySubmitShortcut(event) {
+    return (
+      !event.isComposing &&
+      event.key === 'Enter' &&
+      !event.shiftKey &&
+      !event.altKey &&
+      (event.metaKey || event.ctrlKey)
+    );
+  }
+
+  function triggerCodeCheck() {
+    submitTurn({
+      message: learnerInputEl.value,
+      showSolution: false,
+      code: codeEditorEl.value,
+      codeLanguage: codeLanguageSelectEl.value,
+      customQuestion: customQuestionInputEl.value,
+    });
+  }
+
+  function handleCodeWorkbenchShortcut(event) {
+    if (!isPrimarySubmitShortcut(event)) return false;
+    if (isSubmitting || runState.ended || checkCodeBtnEl.disabled) return false;
+    const hasCode = codeEditorEl.value.trim().length > 0;
+    const hasQuestion = customQuestionInputEl.value.trim().length > 0;
+    if (!hasCode && !hasQuestion) return false;
+    event.preventDefault();
+    triggerCodeCheck();
+    return true;
+  }
+
   // Trace form & run controls
   tutorFormEl.addEventListener('submit', (event) => {
     event.preventDefault();
@@ -1233,7 +1264,13 @@
   });
 
   learnerInputEl.addEventListener('keydown', (event) => {
-    if (event.key === 'Enter' && !event.shiftKey) {
+    if (event.isComposing || event.key !== 'Enter' || event.shiftKey || event.altKey) {
+      return;
+    }
+    if (isSubmitting || runState.ended || learnerInputEl.disabled) {
+      return;
+    }
+    if (isPrimarySubmitShortcut(event) || (!event.metaKey && !event.ctrlKey)) {
       event.preventDefault();
       submitTurn({ message: learnerInputEl.value, showSolution: false });
     }
@@ -1254,8 +1291,15 @@
     codeEditorEl.focus({ preventScroll: true });
   });
 
+  customQuestionInputEl.addEventListener('keydown', (event) => {
+    handleCodeWorkbenchShortcut(event);
+  });
+
   codeEditorEl.addEventListener('keydown', (event) => {
-    if (event.key === 'Tab') {
+    if (handleCodeWorkbenchShortcut(event)) {
+      return;
+    }
+    if (event.key === 'Tab' && !event.metaKey && !event.ctrlKey && !event.altKey) {
       event.preventDefault();
       const start = codeEditorEl.selectionStart;
       const end = codeEditorEl.selectionEnd;
@@ -1267,13 +1311,7 @@
   });
 
   checkCodeBtnEl.addEventListener('click', () => {
-    submitTurn({
-      message: learnerInputEl.value,
-      showSolution: false,
-      code: codeEditorEl.value,
-      codeLanguage: codeLanguageSelectEl.value,
-      customQuestion: customQuestionInputEl.value,
-    });
+    triggerCodeCheck();
   });
 
   dismissShareToastBtnEl.addEventListener('click', () => {

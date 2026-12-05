@@ -1641,12 +1641,21 @@ code {
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
-  gap: 10px;
+  gap: 8px 12px;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .composer-hint {
-  font-size: 0.76rem;
+  flex: 1 1 180px;
+  min-width: 0;
+  font-size: 0.75rem;
+  line-height: 1.38;
   color: var(--ink-muted);
+}
+
+.composer-bar .btn {
+  flex-shrink: 0;
 }
 
 /* Code Lab */
