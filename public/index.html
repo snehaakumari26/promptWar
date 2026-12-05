@@ -126,7 +126,7 @@
             <summary>Custom Problem (Optional)</summary>
             <form id="customProblemForm" class="accordion-body" novalidate>
               <div class="field-group">
-                <label for="customArrayInput">Sorted Array (2–15 numbers, comma-separated)</label>
+                <label for="customArrayInput">Array (2–100 numbers, comma-separated; unsorted auto-sorts)</label>
                 <input
                   id="customArrayInput"
                   type="text"
@@ -146,6 +146,9 @@
               <div class="custom-problem-actions">
                 <button id="applyCustomBtn" type="submit" class="btn btn-primary btn-sm">
                   Apply Custom Problem
+                </button>
+                <button id="sortArrayBtn" type="button" class="btn btn-ghost btn-sm">
+                  Sort Array
                 </button>
                 <button id="resetDefaultBtn" type="button" class="btn btn-ghost btn-sm">
                   Reset to Default
@@ -255,6 +258,15 @@
                 Insert Starter Template
               </button>
             </div>
+          </div>
+
+          <div class="code-question-group">
+            <label for="customQuestionInput">Custom Question / Goal (Optional)</label>
+            <input
+              id="customQuestionInput"
+              type="text"
+              placeholder="e.g., How do I find the first occurrence, or why does my loop miss the target?"
+            />
           </div>
 
           <label for="codeEditor" class="sr-only">Write Binary Search code</label>

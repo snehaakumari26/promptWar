@@ -8,7 +8,7 @@
   const MAX_TURNS = 3;
   const MAX_HINTS = 2;
   const MIN_ARRAY_LENGTH = 2;
-  const MAX_ARRAY_LENGTH = 15;
+  const MAX_ARRAY_LENGTH = 100;
   const DEFAULT_ARRAY = [3, 8, 12, 17, 23, 31, 38, 42, 56];
   const DEFAULT_TARGET = 31;
 
@@ -112,6 +112,41 @@
     };
   }
 
+  function parseNumericArrayInput(rawArrayStr) {
+    const cleanedArray = String(rawArrayStr || '')
+      .trim()
+      .replace(/^\[/, '')
+      .replace(/\]$/, '')
+      .trim();
+    if (!cleanedArray) return null;
+
+    const tokens = cleanedArray.split(/[\s,]+/).filter(Boolean);
+    if (tokens.length < MIN_ARRAY_LENGTH || tokens.length > MAX_ARRAY_LENGTH) {
+      return null;
+    }
+
+    const parsedNums = [];
+    for (const token of tokens) {
+      const num = Number(token);
+      if (!Number.isFinite(num)) return null;
+      parsedNums.push(num);
+    }
+
+    let isSorted = true;
+    for (let i = 1; i < parsedNums.length; i += 1) {
+      if (parsedNums[i] < parsedNums[i - 1]) {
+        isSorted = false;
+        break;
+      }
+    }
+
+    const sortedArray = isSorted
+      ? parsedNums
+      : [...parsedNums].sort((a, b) => a - b);
+
+    return { parsedNums, sortedArray, wasUnsorted: !isSorted };
+  }
+
   function parseCustomProblemInputs(rawArrayStr, rawTargetStr) {
     const cleanedArray = String(rawArrayStr || '')
       .trim()
@@ -123,65 +158,56 @@
     if (!cleanedArray && !cleanedTarget) {
       return {
         ...createDefaultProblem(),
+        sortedArray: [...DEFAULT_ARRAY],
+        wasUnsorted: false,
         usedFallback: true,
         reason: 'Inputs were blank; using the default problem ([3, 8, 12, 17, 23, 31, 38, 42, 56], target 31).',
       };
     }
 
-    const tokens = cleanedArray ? cleanedArray.split(/[\s,]+/).filter(Boolean) : [];
-    const parsedNums = [];
-    let arrayValid = tokens.length >= MIN_ARRAY_LENGTH && tokens.length <= MAX_ARRAY_LENGTH;
-
-    if (arrayValid) {
-      for (const token of tokens) {
-        const num = Number(token);
-        if (!Number.isFinite(num)) {
-          arrayValid = false;
-          break;
-        }
-        parsedNums.push(num);
-      }
-    }
-
-    if (arrayValid) {
-      for (let i = 1; i < parsedNums.length; i += 1) {
-        if (parsedNums[i] < parsedNums[i - 1]) {
-          arrayValid = false;
-          break;
-        }
-      }
-    }
-
+    const arrayResult = parseNumericArrayInput(rawArrayStr);
     const parsedTarget = cleanedTarget === '' ? NaN : Number(cleanedTarget);
     const targetValid = Number.isFinite(parsedTarget);
 
-    if (!arrayValid || !targetValid) {
+    if (!arrayResult || !targetValid) {
       let reason = 'Custom input was invalid; fell back to the default problem.';
-      if (!arrayValid) {
-        reason = `Array must contain ${MIN_ARRAY_LENGTH}–${MAX_ARRAY_LENGTH} sorted numbers in ascending order; fell back to default.`;
+      if (!arrayResult) {
+        reason = `Array must contain ${MIN_ARRAY_LENGTH}–${MAX_ARRAY_LENGTH} valid numbers; fell back to default.`;
       } else if (!targetValid) {
         reason = 'Target must be a valid number; fell back to default.';
       }
       return {
         ...createDefaultProblem(),
+        sortedArray: [...DEFAULT_ARRAY],
+        wasUnsorted: false,
         usedFallback: true,
         reason,
       };
     }
 
+    const sortedArray = arrayResult.sortedArray;
     const matchesDefault =
       parsedTarget === DEFAULT_TARGET &&
-      parsedNums.length === DEFAULT_ARRAY.length &&
-      parsedNums.every((val, idx) => val === DEFAULT_ARRAY[idx]);
+      sortedArray.length === DEFAULT_ARRAY.length &&
+      sortedArray.every((val, idx) => val === DEFAULT_ARRAY[idx]);
+
+    let reason;
+    if (arrayResult.wasUnsorted) {
+      reason = `Binary Search requires a sorted array — automatically sorted your ${sortedArray.length} numbers in ascending order.`;
+    } else if (matchesDefault) {
+      reason = 'Matched the default problem ([3, 8, 12, 17, 23, 31, 38, 42, 56], target 31).';
+    } else {
+      reason = `Custom problem applied (${sortedArray.length} elements, target ${parsedTarget}).`;
+    }
 
     return {
-      array: parsedNums,
+      array: sortedArray,
+      sortedArray,
       target: parsedTarget,
       isCustom: !matchesDefault,
+      wasUnsorted: arrayResult.wasUnsorted,
       usedFallback: false,
-      reason: matchesDefault
-        ? 'Matched the default problem ([3, 8, 12, 17, 23, 31, 38, 42, 56], target 31).'
-        : `Custom problem applied (${parsedNums.length} elements, target ${parsedTarget}).`,
+      reason,
     };
   }
 
@@ -301,6 +327,7 @@
   const customProblemFormEl = document.getElementById('customProblemForm');
   const customArrayInputEl = document.getElementById('customArrayInput');
   const customTargetInputEl = document.getElementById('customTargetInput');
+  const sortArrayBtnEl = document.getElementById('sortArrayBtn');
   const resetDefaultBtnEl = document.getElementById('resetDefaultBtn');
   const customProblemFeedbackEl = document.getElementById('customProblemFeedback');
 
@@ -323,6 +350,7 @@
 
   const codeLanguageSelectEl = document.getElementById('codeLanguageSelect');
   const insertTemplateBtnEl = document.getElementById('insertTemplateBtn');
+  const customQuestionInputEl = document.getElementById('customQuestionInput');
   const codeEditorEl = document.getElementById('codeEditor');
   const checkCodeBtnEl = document.getElementById('checkCodeBtn');
 
@@ -352,8 +380,14 @@
     taskPromptEl.textContent = `Explain how Binary Search locates ${target}: include initial low and high (0 and ${maxIdx}), each mid index and value, every low/high update, the final outcome, and the number of middle elements inspected.`;
     learnerInputEl.placeholder = `Trace how Binary Search locates ${target} (initial low/high, each mid index & value, updates, final outcome, middle elements inspected)...`;
 
-    const cols = Math.min(arr.length, 9);
-    arrayGridEl.style.gridTemplateColumns = `repeat(${cols}, minmax(0, 1fr))`;
+    const isCompact = arr.length > 15;
+    arrayGridEl.classList.toggle('is-compact', isCompact);
+    if (isCompact) {
+      arrayGridEl.style.gridTemplateColumns = '';
+    } else {
+      const cols = Math.min(arr.length, 9);
+      arrayGridEl.style.gridTemplateColumns = `repeat(${cols}, minmax(0, 1fr))`;
+    }
     arrayGridEl.innerHTML = '';
 
     tileEls = arr.map((val, idx) => {
@@ -479,6 +513,7 @@
     learnerInputEl.disabled = disabled;
     sendBtnEl.disabled = disabled;
     showSolutionBtnEl.disabled = disabled;
+    customQuestionInputEl.disabled = disabled;
     codeEditorEl.disabled = disabled;
     insertTemplateBtnEl.disabled = disabled;
     checkCodeBtnEl.disabled = disabled;
@@ -521,6 +556,10 @@
         if (idx === step.high) markers.push('H');
         renderTileMarkers(tile, markers);
       });
+      const midTile = tileEls[step.mid];
+      if (midTile && typeof midTile.scrollIntoView === 'function') {
+        midTile.scrollIntoView({ block: 'nearest' });
+      }
       return;
     }
 
@@ -622,15 +661,18 @@
     summaryPanelEl.classList.remove('hidden');
   }
 
-  async function submitTurn({ message, showSolution = false, code = '', codeLanguage = null }) {
+  async function submitTurn({ message, showSolution = false, code = '', codeLanguage = null, customQuestion = '' }) {
     if (isSubmitting || runState.ended) return;
 
     const hasCode = typeof code === 'string' && code.trim().length > 0;
+    const trimmedQuestion = typeof customQuestion === 'string' ? customQuestion.trim() : '';
     const codeLangLabel = codeLanguage ? (CODE_LANGUAGE_LABELS[codeLanguage] || codeLanguage) : '';
     const displayMessage = showSolution
       ? 'Show Solution'
       : hasCode
-      ? `[${codeLangLabel} Code Review]\n${code.trim()}`
+      ? `[${codeLangLabel} Code Review]${trimmedQuestion ? `\nQuestion: ${trimmedQuestion}` : ''}\n${code.trim()}`
+      : codeLanguage && trimmedQuestion
+      ? `[${codeLangLabel} Question]\n${trimmedQuestion}`
       : codeLanguage
       ? `(empty ${codeLangLabel} code)`
       : message.trim()
@@ -651,6 +693,9 @@
     if (codeLanguage) {
       requestBody.code = code;
       requestBody.codeLanguage = codeLanguage;
+    }
+    if (trimmedQuestion) {
+      requestBody.customQuestion = trimmedQuestion;
     }
 
     isSubmitting = true;
@@ -739,18 +784,44 @@
   });
 
   // Custom problem controls
+  sortArrayBtnEl.addEventListener('click', () => {
+    const parsedArr = parseNumericArrayInput(customArrayInputEl.value);
+    if (!parsedArr) {
+      showCustomFeedback(
+        `Enter ${MIN_ARRAY_LENGTH}–${MAX_ARRAY_LENGTH} valid numbers to sort.`,
+        true
+      );
+      return;
+    }
+    customArrayInputEl.value = parsedArr.sortedArray.join(', ');
+    if (parsedArr.wasUnsorted) {
+      showCustomFeedback(
+        `Binary Search requires a sorted array — sorted your ${parsedArr.sortedArray.length} numbers in ascending order. Click "Apply Custom Problem" to use it.`,
+        true
+      );
+    } else {
+      showCustomFeedback(
+        `Your ${parsedArr.sortedArray.length}-element array is already sorted in ascending order.`,
+        false
+      );
+    }
+  });
+
   customProblemFormEl.addEventListener('submit', (event) => {
     event.preventDefault();
     const parsed = parseCustomProblemInputs(
       customArrayInputEl.value,
       customTargetInputEl.value
     );
+    if (parsed.wasUnsorted && parsed.sortedArray) {
+      customArrayInputEl.value = parsed.sortedArray.join(', ');
+    }
     activeProblem = {
       array: parsed.array,
       target: parsed.target,
       isCustom: parsed.isCustom,
     };
-    showCustomFeedback(parsed.reason, parsed.usedFallback);
+    showCustomFeedback(parsed.reason, parsed.usedFallback || parsed.wasUnsorted);
     startNewRun();
   });
 
@@ -827,6 +898,7 @@
       showSolution: false,
       code: codeEditorEl.value,
       codeLanguage: codeLanguageSelectEl.value,
+      customQuestion: customQuestionInputEl.value,
     });
   });
 

@@ -105,10 +105,14 @@ function buildSystemInstruction(state, allowedInfo, card = CONCEPT_CARD, languag
 
   if (codeContext && codeContext.hasCode) {
     const codeLangLabel = CODE_LANGUAGE_LABELS[codeContext.codeLanguage] || 'Python';
+    const customQLine = codeContext.customQuestion
+      ? `The learner also asked this custom question/goal alongside their code: "${codeContext.customQuestion}". Tailor your Socratic guidance to answer/address their specific question while reviewing their code.`
+      : '';
     return [
       ...baseLines,
       `MODE: SOCRATIC CODE REVIEW (${codeLangLabel})`,
       'The learner submitted Binary Search code to be reviewed.',
+      ...(customQLine ? [customQLine] : []),
       'EVALUATION & TUTORING RULES FOR CODE REVIEW:',
       '1. Review the code against all 5 Binary Search criteria:',
       '   (a) low/high bounds initialization (0 and length - 1 / n - 1),',
@@ -159,11 +163,17 @@ function buildUserPrompt(message, history = [], codeContext = null) {
 
   if (codeContext && codeContext.hasCode) {
     const label = CODE_LANGUAGE_LABELS[codeContext.codeLanguage] || codeContext.codeLanguage;
+    if (codeContext.customQuestion) {
+      parts.push(`Learner's custom question/goal: ${codeContext.customQuestion}`);
+    }
     parts.push(`Submitted ${label} code:\n\`\`\`${codeContext.codeLanguage}\n${codeContext.code}\n\`\`\``);
     if (message && message.trim()) {
       parts.push(`Learner note: ${message.trim()}`);
     }
   } else {
+    if (codeContext && codeContext.customQuestion) {
+      parts.push(`Learner's custom question/goal: ${codeContext.customQuestion}`);
+    }
     parts.push(`Latest learner message: ${message}`);
   }
 
@@ -193,7 +203,7 @@ function buildGeminiRequest(message, state, allowedInfo, history, card = CONCEPT
  * Deterministic rule-based Binary Search code reviewer for Python, Java, C, and C++
  * used only when Gemini API fails or hits quota.
  */
-function evaluateCodeRuleBased(code, codeLanguage, state = {}, card = CONCEPT_CARD, language = 'en') {
+function evaluateCodeRuleBased(code, codeLanguage, state = {}, card = CONCEPT_CARD, language = 'en', customQuestion = '') {
   const trimmed = typeof code === 'string' ? code.trim() : '';
   if (!trimmed) {
     return {
@@ -203,7 +213,7 @@ function evaluateCodeRuleBased(code, codeLanguage, state = {}, card = CONCEPT_CA
     };
   }
 
-  if (isPromptInjection(trimmed)) {
+  if (isPromptInjection(trimmed) || (customQuestion && isPromptInjection(customQuestion))) {
     return {
       classification: 'prompt_injection',
       missingElements: [],
@@ -227,7 +237,7 @@ function evaluateCodeRuleBased(code, codeLanguage, state = {}, card = CONCEPT_CA
         'loop/recursion condition',
       ],
       observedEvidence: `Submitted ${CODE_LANGUAGE_LABELS[codeLanguage] || codeLanguage} code did not implement Binary Search bounds or midpoint logic.`,
-      tutorMessage: buildCodeHintMessage(['bounds', 'midpoint'], codeLanguage, language),
+      tutorMessage: buildCodeHintMessage(['bounds', 'midpoint'], codeLanguage, language, customQuestion),
     };
   }
 
@@ -299,7 +309,7 @@ function evaluateCodeRuleBased(code, codeLanguage, state = {}, card = CONCEPT_CA
       classification: 'incorrect',
       missingElements,
       observedEvidence: `Code did not implement valid Binary Search steps (${missingElements.join('; ')}).`,
-      tutorMessage: buildCodeHintMessage(missingElements, codeLanguage, language),
+      tutorMessage: buildCodeHintMessage(missingElements, codeLanguage, language, customQuestion),
     };
   }
 
@@ -307,21 +317,66 @@ function evaluateCodeRuleBased(code, codeLanguage, state = {}, card = CONCEPT_CA
     classification: 'partial',
     missingElements,
     observedEvidence: `Code covered ${hits.join(', ')}, but needs attention on: ${missingElements.join('; ')}.`,
-    tutorMessage: buildCodeHintMessage(missingElements, codeLanguage, language),
+    tutorMessage: buildCodeHintMessage(missingElements, codeLanguage, language, customQuestion),
   };
 }
 
-function buildCodeHintMessage(missingElements, codeLanguage, language) {
-  const firstGap = missingElements[0] || 'Binary Search bounds and midpoint';
-  const langLabel = CODE_LANGUAGE_LABELS[codeLanguage] || 'Binary Search';
+function buildQuestionGuidance(customQuestion, language) {
+  if (!customQuestion || !customQuestion.trim()) return '';
+  const q = customQuestion.trim();
+  const lower = q.toLowerCase();
+
+  let topicTip = '';
+  if (/first\s+occurrence|leftmost|duplicate|lower\s+bound/i.test(lower)) {
+    topicTip =
+      language === 'hinglish'
+        ? 'First occurrence ke liye jab arr[mid] == target mile, tab index store karke high = mid - 1 se left half check karte raho.'
+        : language === 'hi'
+        ? 'पहली उपस्थिति (first occurrence) के लिए जब arr[mid] == target मिले, तो उत्तर सहेजकर high = mid - 1 से बायाँ भाग जांचें।'
+        : 'For first occurrence/duplicates, when arr[mid] == target, record mid as a candidate and keep searching left with high = mid - 1.';
+  } else if (/last\s+occurrence|rightmost|upper\s+bound/i.test(lower)) {
+    topicTip =
+      language === 'hinglish'
+        ? 'Last occurrence ke liye match milne par index save karo aur low = mid + 1 se right half mein check karo.'
+        : language === 'hi'
+        ? 'अंतिम उपस्थिति (last occurrence) के लिए मिलान के बाद low = mid + 1 से दायाँ भाग जांचते रहें।'
+        : 'For last occurrence, record mid on match and keep searching right with low = mid + 1.';
+  } else if (/overflow|mid\s+formula|midpoint/i.test(lower)) {
+    topicTip =
+      language === 'hinglish'
+        ? 'Integer overflow avoid karne ke liye mid = low + (high - low) / 2 (ya Python mein // 2) use karo.'
+        : language === 'hi'
+        ? 'Integer overflow से बचने के लिए mid = low + (high - low) / 2 (या Python में // 2) का उपयोग करें।'
+        : 'To avoid integer overflow in fixed-width integers, compute mid = low + (high - low) / 2 (or // 2 in Python).';
+  }
 
   if (language === 'hinglish') {
-    return `Aapka ${langLabel} code sahi direction mein hai, par ek cheez check karo: ${firstGap}. Socho ki jab range 1 element (low == high) tak narrow hoti hai ya target nahi milta, tab aapka code kya karega?`;
+    return topicTip
+      ? `Aapke sawaal ("${q}") ke liye: ${topicTip} `
+      : `Aapke sawaal ("${q}") ko dhyan mein rakhte hue: `;
   }
   if (language === 'hi') {
-    return `आपका ${langLabel} कोड सही दिशा में है, लेकिन कृपया इसे जांचें: ${firstGap}। सोचें कि जब खोज सीमा एक तत्व (low == high) पर हो या लक्ष्य न मिले, तब कोड क्या लौटाएगा?`;
+    return topicTip
+      ? `आपके प्रश्न ("${q}") के संदर्भ में: ${topicTip} `
+      : `आपके प्रश्न ("${q}") के संदर्भ में: `;
   }
-  return `Your ${langLabel} code is on the right track, but take a closer look at: ${firstGap}. Trace what happens when the search narrows to one element (low == high) or when the target is absent.`;
+  return topicTip
+    ? `Regarding your question ("${q}"): ${topicTip} `
+    : `Regarding your question ("${q}"): `;
+}
+
+function buildCodeHintMessage(missingElements, codeLanguage, language, customQuestion = '') {
+  const firstGap = missingElements[0] || 'Binary Search bounds and midpoint';
+  const langLabel = CODE_LANGUAGE_LABELS[codeLanguage] || 'Binary Search';
+  const qPrefix = buildQuestionGuidance(customQuestion, language);
+
+  if (language === 'hinglish') {
+    return `${qPrefix}Aapka ${langLabel} code sahi direction mein hai, par ek cheez check karo: ${firstGap}. Socho ki jab range 1 element (low == high) tak narrow hoti hai ya target nahi milta, tab aapka code kya karega?`;
+  }
+  if (language === 'hi') {
+    return `${qPrefix}आपका ${langLabel} कोड सही दिशा में है, लेकिन कृपया इसे जांचें: ${firstGap}। सोचें कि जब खोज सीमा एक तत्व (low == high) पर हो या लक्ष्य न मिले, तब कोड क्या लौटाएगा?`;
+  }
+  return `${qPrefix}Your ${langLabel} code is on the right track, but take a closer look at: ${firstGap}. Trace what happens when the search narrows to one element (low == high) or when the target is absent.`;
 }
 
 async function callGemini({ message, state, allowedInfo, history, card = CONCEPT_CARD, language = 'en', codeContext = null, apiKey, fetchImpl, timeoutMs = 12000 }) {
@@ -394,7 +449,10 @@ function buildLocalizedTutorMessage({ action, classification, card, language, ev
   if (language === 'en') {
     if (hasCode && action === 'correct') {
       if (provider === 'gemini' && evaluationTutorMessage) return evaluationTutorMessage;
-      return `Well done! Your ${codeLangLabel} Binary Search implementation cleanly handles low/high bounds, integer midpoint calculation, +/-1 half-interval narrowing, loop termination, and edge cases.`;
+      const qNote = codeContext.customQuestion
+        ? `${buildQuestionGuidance(codeContext.customQuestion, 'en')}`
+        : '';
+      return `${qNote}Well done! Your ${codeLangLabel} Binary Search implementation cleanly handles low/high bounds, integer midpoint calculation, +/-1 half-interval narrowing, loop termination, and edge cases.`;
     }
     return null;
   }
@@ -552,9 +610,12 @@ function sendJson(res, statusCode, data) {
 function formatProblemPayload(card) {
   return {
     array: card.array,
+    sortedArray: card.sortedArray,
     target: card.target,
     isCustom: card.isCustom,
     usedFallback: card.usedFallback,
+    wasUnsorted: card.wasUnsorted,
+    reminder: card.reminder,
     fallbackReason: card.fallbackReason,
   };
 }
@@ -585,10 +646,13 @@ function createTutorHandler(options = {}) {
     }
 
     const message = typeof body.message === 'string' ? body.message : '';
+    const customQuestion = typeof body.customQuestion === 'string' ? body.customQuestion.trim().slice(0, 600) : '';
     const code = typeof body.code === 'string' ? body.code : '';
     const codeLanguage = normalizeCodeLanguage(body.codeLanguage);
     const hasCode = code.trim().length > 0;
-    const codeContext = hasCode ? { hasCode: true, code, codeLanguage } : null;
+    const codeContext = hasCode || customQuestion
+      ? { hasCode, code, codeLanguage, customQuestion }
+      : null;
 
     const showSolution = body.showSolution === true;
     const history = Array.isArray(body.history) ? body.history : [];
@@ -598,10 +662,9 @@ function createTutorHandler(options = {}) {
     const allowedInfo = getAllowedActions(state);
     const problemPayload = formatProblemPayload(card);
 
-    // Ensure non-empty code passes stateMachine's empty check while still scanning code for prompt injections
-    const effectiveMessage = hasCode
-      ? `${message.trim() ? `${message.trim()}\n` : ''}${code}`
-      : message;
+    // Ensure non-empty code or customQuestion passes stateMachine's empty check while still scanning for prompt injections
+    const combinedPieces = [message.trim(), customQuestion, hasCode ? code : ''].filter(Boolean);
+    const effectiveMessage = combinedPieces.length > 0 ? combinedPieces.join('\n') : message;
 
     if (!allowedInfo.allowed) {
       const endedResult = applyTurn(state, { message: effectiveMessage, showSolution }, { classification: 'ended' }, card);
@@ -667,12 +730,13 @@ function createTutorHandler(options = {}) {
       provider = 'fallback';
       fallbackReason = err && err.message ? err.message : 'Gemini provider unavailable';
       if (hasCode) {
-        evaluation = evaluateCodeRuleBased(code, codeLanguage, state, card, language);
+        evaluation = evaluateCodeRuleBased(code, codeLanguage, state, card, language, customQuestion);
       } else {
         const priorLearnerMessages = history
           .filter((item) => item && item.role === 'learner' && typeof item.content === 'string')
           .map((item) => item.content);
-        evaluation = evaluateRuleBased(message, state, priorLearnerMessages, card);
+        const evalText = customQuestion ? `${customQuestion}\n${message}` : message;
+        evaluation = evaluateRuleBased(evalText, state, priorLearnerMessages, card);
       }
     }
 
@@ -693,6 +757,7 @@ function createTutorHandler(options = {}) {
       problem: problemPayload,
       language,
       codeLanguage: hasCode ? codeLanguage : null,
+      customQuestion: customQuestion || null,
       provider,
       fallbackReason,
     });
