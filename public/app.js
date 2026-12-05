@@ -449,6 +449,8 @@
   const arrayCaptionEl = document.getElementById('arrayCaption');
   const taskPromptEl = document.getElementById('taskPrompt');
   const arrayGridEl = document.getElementById('arrayGrid');
+  const refArraySizeEl = document.getElementById('refArraySize');
+  const refMaxChecksEl = document.getElementById('refMaxChecks');
   let tileEls = [];
 
   const customProblemFormEl = document.getElementById('customProblemForm');
@@ -512,6 +514,13 @@
       : 'Practice Problem · Default';
     targetBadgeEl.textContent = String(target);
     arrayCaptionEl.textContent = `Sorted Array (0-based indices 0–${maxIdx})`;
+
+    if (refArraySizeEl) {
+      refArraySizeEl.textContent = `${arr.length} items`;
+    }
+    if (refMaxChecksEl) {
+      refMaxChecksEl.textContent = String(Math.floor(Math.log2(arr.length)) + 1);
+    }
 
     taskPromptEl.textContent = `Explain how Binary Search locates ${target}: include initial low and high (0 and ${maxIdx}), each mid index and value, every low/high update, the final outcome, and the number of middle elements inspected.`;
     learnerInputEl.placeholder = `Trace how Binary Search locates ${target} (initial low/high, each mid index & value, updates, final outcome, middle elements inspected)...`;

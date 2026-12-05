@@ -363,9 +363,11 @@ code {
 }
 
 .inspector-pane {
-  position: sticky;
-  top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
   min-width: 0;
+  max-width: 100%;
 }
 
 .panel {
@@ -883,6 +885,65 @@ code {
   margin: 2px 0 0;
   font-size: 0.8rem;
   color: var(--ink-muted);
+}
+
+/* Quick Reference Card */
+.quick-ref-panel {
+  padding: 13px 16px;
+}
+
+.quick-ref-header {
+  margin-bottom: 10px;
+}
+
+.quick-ref-header h3 {
+  font-size: 1rem;
+}
+
+.ref-metrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+  margin-bottom: 10px;
+}
+
+.ref-metric {
+  padding: 7px 10px;
+  background: var(--recessed);
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ref-label {
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ink-muted);
+}
+
+.ref-value {
+  font-family: var(--font-mono);
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.ref-tips {
+  margin: 0;
+  padding: 0 0 0 16px;
+  display: grid;
+  gap: 5px;
+  font-size: 0.79rem;
+  color: var(--ink-muted);
+}
+
+.ref-tips strong {
+  color: var(--ink);
 }
 
 /* Right Practice Area */

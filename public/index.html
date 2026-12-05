@@ -191,6 +191,40 @@
             </div>
           </details>
         </section>
+
+        <section class="panel quick-ref-panel" aria-label="Binary Search Quick Reference">
+          <div class="panel-header quick-ref-header">
+            <div>
+              <span class="eyebrow">Active Problem Summary</span>
+              <h3>Binary Search Quick Reference</h3>
+            </div>
+          </div>
+
+          <div class="ref-metrics">
+            <div class="ref-metric">
+              <span class="ref-label">Array Size</span>
+              <strong id="refArraySize" class="ref-value">9 items</strong>
+            </div>
+            <div class="ref-metric">
+              <span class="ref-label">Worst-Case Checks</span>
+              <strong id="refMaxChecks" class="ref-value">4</strong>
+            </div>
+            <div class="ref-metric">
+              <span class="ref-label">Time</span>
+              <strong class="ref-value">O(log n)</strong>
+            </div>
+            <div class="ref-metric">
+              <span class="ref-label">Space</span>
+              <strong class="ref-value">O(1)</strong>
+            </div>
+          </div>
+
+          <ul class="ref-tips">
+            <li><strong>Midpoint:</strong> <code>mid = Math.floor((low + high) / 2)</code></li>
+            <li><strong>Narrow:</strong> <code>target &gt; array[mid]</code> &rarr; <code>low = mid + 1</code>; <code>target &lt; array[mid]</code> &rarr; <code>high = mid - 1</code></li>
+            <li><strong>Stop:</strong> Match at <code>array[mid] === target</code> or absent when <code>low &gt; high</code></li>
+          </ul>
+        </section>
       </aside>
 
       <!-- Right Practice Area -->
