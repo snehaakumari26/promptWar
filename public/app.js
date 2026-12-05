@@ -183,6 +183,7 @@
 
   let activeProblem = createDefaultProblem();
   let visualTraceSteps = computeVisualTraceSteps(activeProblem.array, activeProblem.target);
+  let selectedLanguage = 'en';
   let runState = createFreshState();
   let chatHistory = [];
   let isSubmitting = false;
@@ -208,6 +209,7 @@
   const clarificationStatusEl = document.getElementById('clarificationStatus');
   const runStateStatusEl = document.getElementById('runStateStatus');
   const providerBadgeEl = document.getElementById('providerBadge');
+  const langBtnEls = Array.from(document.querySelectorAll('.lang-btn'));
 
   const problemKickerEl = document.getElementById('problemKicker');
   const targetBadgeEl = document.getElementById('targetBadge');
@@ -572,6 +574,7 @@
           showSolution,
           state: runState,
           history: chatHistory,
+          language: selectedLanguage,
           problem: {
             array: activeProblem.array,
             target: activeProblem.target,
@@ -635,6 +638,25 @@
     updateStatusUI();
     learnerInputEl.focus();
   }
+
+  // Language switcher events
+  function updateLanguageUI() {
+    langBtnEls.forEach((btn) => {
+      const isSelected = btn.dataset.lang === selectedLanguage;
+      btn.classList.toggle('is-active', isSelected);
+      btn.setAttribute('aria-pressed', String(isSelected));
+    });
+  }
+
+  langBtnEls.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const lang = btn.dataset.lang;
+      if (lang === 'en' || lang === 'hinglish' || lang === 'hi') {
+        selectedLanguage = lang;
+        updateLanguageUI();
+      }
+    });
+  });
 
   // Custom problem events
   customProblemFormEl.addEventListener('submit', (event) => {
