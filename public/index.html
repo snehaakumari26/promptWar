@@ -3,16 +3,22 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>The AI Learning Companion — Teach, Don't Tell</title>
+  <title>Midpoint — Interactive Study Desk</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
   <link rel="stylesheet" href="/style.css" />
 </head>
 <body>
-  <div class="app-shell">
-    <header class="app-header">
+  <div class="desk-shell">
+    <header class="desk-header">
       <div class="brand">
-        <span class="brand-badge">Teach, Don't Tell</span>
-        <h1>AI Learning Companion</h1>
-        <p class="subtitle">Guided Binary Search reasoning with structured mastery feedback</p>
+        <div class="brand-eyebrow">Teach, Don't Tell · Binary Search</div>
+        <h1>Midpoint — Interactive Study Desk</h1>
+        <p class="subtitle">Master Binary Search by thinking through each step.</p>
       </div>
       <div class="header-actions">
         <span id="providerBadge" class="provider-badge" aria-live="polite">Ready</span>
@@ -22,59 +28,105 @@
       </div>
     </header>
 
-    <section class="status-bar" aria-label="Session status" aria-live="polite">
-      <div class="status-pill">
-        <span class="status-label">Turn</span>
-        <strong id="turnStatus" class="status-value">Turn 1 / 3</strong>
-      </div>
-      <div class="status-pill">
-        <span class="status-label">Hints Used</span>
-        <strong id="hintsStatus" class="status-value">0 / 2</strong>
-      </div>
-      <div class="status-pill">
-        <span class="status-label">Clarification</span>
-        <strong id="clarificationStatus" class="status-value">Available (Turn 1)</strong>
-      </div>
-      <div class="status-pill status-pill-state">
-        <span class="status-label">Run State</span>
-        <strong id="runStateStatus" class="status-value">Active</strong>
-      </div>
-    </section>
-
-    <main class="workspace-grid">
-      <aside class="problem-column" aria-label="Practice Problem Concept Card">
+    <main class="desk-grid">
+      <aside class="problem-pane" aria-label="Pinned Practice Problem">
         <section class="card problem-card">
-          <div class="card-header">
-            <span class="card-kicker">Concept Card · Always Visible</span>
-            <h2>Practice Problem: Binary Search</h2>
+          <div class="card-top-row">
+            <span class="section-kicker">Practice Problem · Pinned</span>
+            <span class="target-badge">Target: 31</span>
           </div>
 
-          <div class="target-row">
-            <span class="target-label">Target Value</span>
-            <span class="target-chip">31</span>
+          <h2 class="problem-title">Trace Binary Search</h2>
+
+          <div class="array-header-row">
+            <span class="array-caption">Sorted Array (0-based indices 0–8)</span>
+            <button
+              id="scratchpadToggleBtn"
+              type="button"
+              class="scratchpad-toggle"
+              aria-pressed="false"
+            >
+              Scratchpad Mode: Off
+            </button>
           </div>
 
-          <div class="array-section">
-            <div class="array-caption">Sorted Array (0-based indices)</div>
-            <div class="array-grid" role="table" aria-label="Sorted array values and 0-based indices">
-              <div class="array-cell" role="cell"><span class="idx">0</span><span class="val">3</span></div>
-              <div class="array-cell" role="cell"><span class="idx">1</span><span class="val">8</span></div>
-              <div class="array-cell" role="cell"><span class="idx">2</span><span class="val">12</span></div>
-              <div class="array-cell" role="cell"><span class="idx">3</span><span class="val">17</span></div>
-              <div class="array-cell" role="cell"><span class="idx">4</span><span class="val">23</span></div>
-              <div class="array-cell" role="cell"><span class="idx">5</span><span class="val">31</span></div>
-              <div class="array-cell" role="cell"><span class="idx">6</span><span class="val">38</span></div>
-              <div class="array-cell" role="cell"><span class="idx">7</span><span class="val">42</span></div>
-              <div class="array-cell" role="cell"><span class="idx">8</span><span class="val">56</span></div>
+          <div id="scratchpadToolbar" class="scratchpad-toolbar hidden" aria-label="Scratchpad pointer markers">
+            <span class="toolbar-label">Place marker:</span>
+            <div class="marker-brushes" role="group" aria-label="Select pointer marker">
+              <button type="button" class="brush-btn is-selected" data-marker="L">L <small>low</small></button>
+              <button type="button" class="brush-btn" data-marker="M">M <small>mid</small></button>
+              <button type="button" class="brush-btn" data-marker="H">H <small>high</small></button>
             </div>
+            <button id="clearScratchpadBtn" type="button" class="clear-marks-btn">Clear</button>
           </div>
+
+          <div id="arrayGrid" class="array-grid" role="table" aria-label="Sorted array values and 0-based indices">
+            <button type="button" class="array-tile" data-index="0" role="cell" aria-label="Index 0, value 3">
+              <span class="tile-markers" aria-hidden="true"></span>
+              <span class="tile-val">3</span>
+              <span class="tile-idx">0</span>
+            </button>
+            <button type="button" class="array-tile" data-index="1" role="cell" aria-label="Index 1, value 8">
+              <span class="tile-markers" aria-hidden="true"></span>
+              <span class="tile-val">8</span>
+              <span class="tile-idx">1</span>
+            </button>
+            <button type="button" class="array-tile" data-index="2" role="cell" aria-label="Index 2, value 12">
+              <span class="tile-markers" aria-hidden="true"></span>
+              <span class="tile-val">12</span>
+              <span class="tile-idx">2</span>
+            </button>
+            <button type="button" class="array-tile" data-index="3" role="cell" aria-label="Index 3, value 17">
+              <span class="tile-markers" aria-hidden="true"></span>
+              <span class="tile-val">17</span>
+              <span class="tile-idx">3</span>
+            </button>
+            <button type="button" class="array-tile" data-index="4" role="cell" aria-label="Index 4, value 23">
+              <span class="tile-markers" aria-hidden="true"></span>
+              <span class="tile-val">23</span>
+              <span class="tile-idx">4</span>
+            </button>
+            <button type="button" class="array-tile" data-index="5" role="cell" aria-label="Index 5, value 31">
+              <span class="tile-markers" aria-hidden="true"></span>
+              <span class="tile-val">31</span>
+              <span class="tile-idx">5</span>
+            </button>
+            <button type="button" class="array-tile" data-index="6" role="cell" aria-label="Index 6, value 38">
+              <span class="tile-markers" aria-hidden="true"></span>
+              <span class="tile-val">38</span>
+              <span class="tile-idx">6</span>
+            </button>
+            <button type="button" class="array-tile" data-index="7" role="cell" aria-label="Index 7, value 42">
+              <span class="tile-markers" aria-hidden="true"></span>
+              <span class="tile-val">42</span>
+              <span class="tile-idx">7</span>
+            </button>
+            <button type="button" class="array-tile" data-index="8" role="cell" aria-label="Index 8, value 56">
+              <span class="tile-markers" aria-hidden="true"></span>
+              <span class="tile-val">56</span>
+              <span class="tile-idx">8</span>
+            </button>
+          </div>
+
+          <section id="visualTracePanel" class="visual-trace-panel hidden" aria-live="polite" aria-label="Step-by-Step Visual Trace">
+            <div class="visual-trace-header">
+              <span class="visual-trace-title">Step-by-Step Visual Trace</span>
+              <span class="visual-trace-path">mid = 4 → 6 → 5</span>
+            </div>
+            <div class="trace-buttons" role="group" aria-label="Select iteration to visualize">
+              <button type="button" class="trace-btn" data-iter="1">Iter 1</button>
+              <button type="button" class="trace-btn" data-iter="2">Iter 2</button>
+              <button type="button" class="trace-btn" data-iter="3">Iter 3</button>
+            </div>
+            <p id="visualTraceCaption" class="visual-trace-caption"></p>
+          </section>
 
           <div class="task-box">
             <h3>Your Task</h3>
             <p>
-              Explain how Binary Search locates <strong>31</strong>: state the initial
+              Explain how Binary Search locates <strong>31</strong>: include initial
               <code>low</code> and <code>high</code>, each <code>mid</code> index and value,
-              each <code>low</code>/<code>high</code> update, the final index, and the number
+              every <code>low</code>/<code>high</code> update, the final index, and the number
               of middle elements inspected.
             </p>
           </div>
@@ -84,40 +136,69 @@
             <div class="notes-body">
               <div class="note-item">
                 <strong>Prerequisite &amp; Indexing</strong>
-                <p>Binary Search works on sorted arrays. With 9 elements and 0-based indexing, indices span <code>0</code> to <code>8</code>.</p>
+                <p>Binary Search requires a sorted array. With 9 elements and 0-based indexing, indices span <code>0</code> to <code>8</code>.</p>
               </div>
               <div class="note-item">
                 <strong>Middle Index Formula</strong>
                 <p>Compute <code>mid = Math.floor((low + high) / 2)</code> and inspect <code>array[mid]</code>.</p>
               </div>
               <div class="note-item">
-                <strong>Boundary Updates</strong>
+                <strong>Narrowing the Search Range</strong>
                 <p>If <code>target &gt; array[mid]</code>, set <code>low = mid + 1</code>. If <code>target &lt; array[mid]</code>, set <code>high = mid - 1</code>.</p>
               </div>
               <div class="note-item">
-                <strong>Stopping &amp; Inspection Count</strong>
-                <p>Stop when <code>array[mid] === target</code> (or <code>low &gt; high</code>). Count each <code>array[mid]</code> checked.</p>
+                <strong>Termination &amp; Inspection Count</strong>
+                <p>Stop when <code>array[mid] === target</code> (found) or when <code>low &gt; high</code> (absent). Count every <code>array[mid]</code> inspected.</p>
               </div>
             </div>
           </details>
         </section>
       </aside>
 
-      <section class="tutor-column" aria-label="Tutoring Dialogue">
-        <div class="card chat-card">
-          <div id="chatLog" class="chat-log" role="log" aria-live="polite" aria-label="Conversation history">
-            <!-- Messages populated by app.js -->
+      <section class="notebook-pane" aria-label="Socratic Tutor Notebook">
+        <div class="card notebook-card">
+          <div class="progress-strip" aria-label="Session progress" aria-live="polite">
+            <div class="strip-item strip-turns">
+              <span class="strip-label">Turns</span>
+              <div class="turn-dots-wrap">
+                <div id="turnDots" class="turn-dots" aria-hidden="true">
+                  <span class="turn-dot" data-turn="1"></span>
+                  <span class="turn-dot" data-turn="2"></span>
+                  <span class="turn-dot" data-turn="3"></span>
+                </div>
+                <strong id="turnStatus" class="strip-value">Turn 1 / 3</strong>
+              </div>
+            </div>
+            <div class="strip-item">
+              <span class="strip-label">Hints Used</span>
+              <strong id="hintsStatus" class="strip-value">0 / 2</strong>
+            </div>
+            <div class="strip-item">
+              <span class="strip-label">Clarification</span>
+              <strong id="clarificationStatus" class="strip-value">Available (Turn 1)</strong>
+            </div>
+            <div class="strip-item">
+              <span class="strip-label">Run State</span>
+              <strong id="runStateStatus" class="strip-value">Active</strong>
+            </div>
           </div>
 
-          <section id="summaryPanel" class="summary-panel hidden" aria-live="polite" aria-label="End-of-Run Summary">
-            <div class="summary-header">
-              <span class="summary-kicker">End-of-Run Summary</span>
+          <div id="chatLog" class="notebook-feed" role="log" aria-live="polite" aria-label="Study notebook entries">
+            <!-- Notebook entries rendered by app.js -->
+          </div>
+
+          <section id="summaryPanel" class="assessment-card hidden" aria-live="polite" aria-label="End-of-Run Understanding Summary">
+            <div class="assessment-header">
+              <div>
+                <span class="assessment-kicker">End-of-Run Assessment</span>
+                <h3>Understanding Summary</h3>
+              </div>
               <span id="summaryLabelBadge" class="understanding-badge"></span>
             </div>
-            <p id="summaryExplanation" class="summary-explanation"></p>
-            <div class="summary-next-step">
-              <strong>Recommended Next Step:</strong>
-              <span id="summaryNextStep"></span>
+            <p id="summaryExplanation" class="assessment-explanation"></p>
+            <div class="assessment-next-step">
+              <strong>Recommended Next Step</strong>
+              <p id="summaryNextStep"></p>
             </div>
             <div id="workedSolutionBox" class="worked-solution hidden">
               <h4>Worked Reference Solution</h4>
@@ -131,16 +212,16 @@
               id="learnerInput"
               name="message"
               rows="3"
-              placeholder="Explain how Binary Search finds 31 (initial low/high, each mid index & value, updates, final index, middle elements inspected)..."
+              placeholder="Write out your step-by-step trace for locating 31 (initial low/high, each mid index & value, updates, final index, middle elements inspected)..."
             ></textarea>
             <div class="composer-actions">
-              <span class="composer-hint">Press Enter to send · Shift+Enter for new line</span>
+              <span class="composer-hint">Enter to submit · Shift+Enter for new line</span>
               <div class="button-group">
                 <button id="showSolutionBtn" type="button" class="btn btn-outline">
                   Show Solution
                 </button>
                 <button id="sendBtn" type="submit" class="btn btn-primary">
-                  Send
+                  Submit Step
                 </button>
               </div>
             </div>
