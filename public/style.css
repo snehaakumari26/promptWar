@@ -1088,6 +1088,93 @@ code {
   border-color: var(--terracotta);
 }
 
+/* Code Lab Panel */
+.notebook-pane {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.code-lab-card {
+  padding: 18px 20px;
+}
+
+.code-lab-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.code-lab-header h3 {
+  margin: 2px 0 0;
+  font-size: 1.12rem;
+}
+
+.code-lab-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.code-lang-select {
+  appearance: auto;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--ink);
+  background: var(--surface-warm);
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  padding: 6px 10px;
+  cursor: pointer;
+}
+
+.code-lang-select:focus-visible {
+  outline: 2px solid var(--teal);
+  outline-offset: 1px;
+}
+
+.code-editor {
+  width: 100%;
+  resize: vertical;
+  min-height: 180px;
+  padding: 12px 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  font-family: var(--font-mono);
+  font-size: 0.84rem;
+  line-height: 1.55;
+  color: var(--ink);
+  background: var(--surface-tint);
+  tab-size: 4;
+}
+
+.code-editor:focus {
+  outline: 2px solid var(--teal);
+  outline-offset: 1px;
+  background: #FFFFFF;
+  border-color: var(--teal);
+}
+
+.code-editor:disabled {
+  background: var(--surface-warm);
+  color: var(--ink-muted);
+  cursor: not-allowed;
+}
+
+.code-lab-actions {
+  margin-top: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
 @media (max-width: 940px) {
   .desk-grid {
     grid-template-columns: 1fr;

@@ -23,6 +23,88 @@
     auto_reveal: { label: 'Turn 3 Solution', className: 'tag-solution' },
   };
 
+  const CODE_LANGUAGE_LABELS = {
+    python: 'Python',
+    java: 'Java',
+    c: 'C',
+    cpp: 'C++',
+  };
+
+  function buildStarterTemplate(codeLang, problem) {
+    const arrLiteral = problem.array.join(', ');
+    const target = problem.target;
+
+    if (codeLang === 'java') {
+      return [
+        'public class BinarySearch {',
+        '    public static int binarySearch(int[] arr, int target) {',
+        '        // TODO: initialize low and high bounds',
+        '        // TODO: loop while low <= high, compute mid, narrow half, return mid or -1',
+        '        return -1;',
+        '    }',
+        '',
+        '    public static void main(String[] args) {',
+        `        int[] arr = {${arrLiteral}};`,
+        `        int target = ${target};`,
+        '        System.out.println(binarySearch(arr, target));',
+        '    }',
+        '}',
+      ].join('\n');
+    }
+
+    if (codeLang === 'c') {
+      return [
+        '#include <stdio.h>',
+        '',
+        'int binary_search(const int arr[], int n, int target) {',
+        '    // TODO: initialize low and high bounds',
+        '    // TODO: loop while low <= high, compute mid, narrow half, return mid or -1',
+        '    return -1;',
+        '}',
+        '',
+        'int main(void) {',
+        `    int arr[] = {${arrLiteral}};`,
+        '    int n = (int)(sizeof(arr) / sizeof(arr[0]));',
+        `    int target = ${target};`,
+        '    printf("%d\\n", binary_search(arr, n, target));',
+        '    return 0;',
+        '}',
+      ].join('\n');
+    }
+
+    if (codeLang === 'cpp') {
+      return [
+        '#include <iostream>',
+        '#include <vector>',
+        '',
+        'int binarySearch(const std::vector<int>& arr, int target) {',
+        '    // TODO: initialize low and high bounds',
+        '    // TODO: loop while low <= high, compute mid, narrow half, return mid or -1',
+        '    return -1;',
+        '}',
+        '',
+        'int main() {',
+        `    std::vector<int> arr = {${arrLiteral}};`,
+        `    int target = ${target};`,
+        '    std::cout << binarySearch(arr, target) << "\\n";',
+        '    return 0;',
+        '}',
+      ].join('\n');
+    }
+
+    // Default: Python
+    return [
+      'def binary_search(arr, target):',
+      '    # TODO: initialize low and high bounds',
+      '    # TODO: loop while low <= high, compute integer mid, narrow half, return mid or -1',
+      '    return -1',
+      '',
+      `arr = [${arrLiteral}]`,
+      `target = ${target}`,
+      'print(binary_search(arr, target))',
+    ].join('\n');
+  }
+
   function createDefaultProblem() {
     return {
       array: [...DEFAULT_ARRAY],
@@ -241,6 +323,11 @@
   const workedSolutionBoxEl = document.getElementById('workedSolutionBox');
   const workedSolutionTextEl = document.getElementById('workedSolutionText');
 
+  const codeLanguageSelectEl = document.getElementById('codeLanguageSelect');
+  const insertTemplateBtnEl = document.getElementById('insertTemplateBtn');
+  const codeEditorEl = document.getElementById('codeEditor');
+  const checkCodeBtnEl = document.getElementById('checkCodeBtn');
+
   function showCustomFeedback(text, isWarning = false) {
     if (!text) {
       customProblemFeedbackEl.textContent = '';
@@ -409,6 +496,9 @@
     learnerInputEl.disabled = disabled;
     sendBtnEl.disabled = disabled;
     showSolutionBtnEl.disabled = disabled;
+    codeEditorEl.disabled = disabled;
+    insertTemplateBtnEl.disabled = disabled;
+    checkCodeBtnEl.disabled = disabled;
   }
 
   function renderTileMarkers(tileEl, markers) {
@@ -549,18 +639,40 @@
     summaryPanelEl.classList.remove('hidden');
   }
 
-  async function submitTurn({ message, showSolution = false }) {
+  async function submitTurn({ message, showSolution = false, code = '', codeLanguage = null }) {
     if (isSubmitting || runState.ended) return;
 
+    const hasCode = typeof code === 'string' && code.trim().length > 0;
+    const codeLangLabel = codeLanguage ? (CODE_LANGUAGE_LABELS[codeLanguage] || codeLanguage) : '';
     const displayMessage = showSolution
       ? 'Show Solution'
+      : hasCode
+      ? `[${codeLangLabel} Code Review]\n${code.trim()}`
+      : codeLanguage
+      ? `(empty ${codeLangLabel} code)`
       : message.trim()
       ? message
       : '(empty message)';
 
+    const requestBody = {
+      message,
+      showSolution,
+      state: runState,
+      history: chatHistory,
+      language: selectedLanguage,
+      problem: {
+        array: activeProblem.array,
+        target: activeProblem.target,
+      },
+    };
+    if (codeLanguage) {
+      requestBody.code = code;
+      requestBody.codeLanguage = codeLanguage;
+    }
+
     isSubmitting = true;
     appendNotebookEntry('learner', displayMessage);
-    if (!showSolution) {
+    if (!showSolution && message.trim()) {
       learnerInputEl.value = '';
     }
     updateStatusUI();
@@ -569,17 +681,7 @@
       const response = await fetch('/api/tutor', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          message,
-          showSolution,
-          state: runState,
-          history: chatHistory,
-          language: selectedLanguage,
-          problem: {
-            array: activeProblem.array,
-            target: activeProblem.target,
-          },
-        }),
+        body: JSON.stringify(requestBody),
       });
 
       const data = await response.json();
@@ -720,6 +822,34 @@
 
   newRunBtnEl.addEventListener('click', () => {
     startNewRun();
+  });
+
+  // Code Lab events
+  insertTemplateBtnEl.addEventListener('click', () => {
+    if (runState.ended || isSubmitting) return;
+    codeEditorEl.value = buildStarterTemplate(codeLanguageSelectEl.value, activeProblem);
+    codeEditorEl.focus();
+  });
+
+  codeEditorEl.addEventListener('keydown', (event) => {
+    if (event.key === 'Tab') {
+      event.preventDefault();
+      const start = codeEditorEl.selectionStart;
+      const end = codeEditorEl.selectionEnd;
+      const val = codeEditorEl.value;
+      codeEditorEl.value = `${val.slice(0, start)}    ${val.slice(end)}`;
+      codeEditorEl.selectionStart = start + 4;
+      codeEditorEl.selectionEnd = start + 4;
+    }
+  });
+
+  checkCodeBtnEl.addEventListener('click', () => {
+    submitTurn({
+      message: learnerInputEl.value,
+      showSolution: false,
+      code: codeEditorEl.value,
+      codeLanguage: codeLanguageSelectEl.value,
+    });
   });
 
   startNewRun();

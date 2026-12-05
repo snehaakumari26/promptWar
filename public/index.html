@@ -219,6 +219,43 @@
             </div>
           </form>
         </div>
+
+        <section class="card code-lab-card" aria-label="Binary Search Code Editor and Tutor Review">
+          <div class="code-lab-header">
+            <div>
+              <span class="section-kicker">Code-Writing &amp; Review Space</span>
+              <h3>Implement Binary Search</h3>
+            </div>
+            <div class="code-lab-controls">
+              <label for="codeLanguageSelect" class="sr-only">Programming language</label>
+              <select id="codeLanguageSelect" class="code-lang-select" aria-label="Programming language">
+                <option value="python" selected>Python</option>
+                <option value="java">Java</option>
+                <option value="c">C</option>
+                <option value="cpp">C++</option>
+              </select>
+              <button id="insertTemplateBtn" type="button" class="btn btn-secondary btn-sm">
+                Insert Starter Template
+              </button>
+            </div>
+          </div>
+
+          <label for="codeEditor" class="sr-only">Write your Binary Search code</label>
+          <textarea
+            id="codeEditor"
+            class="code-editor"
+            rows="9"
+            spellcheck="false"
+            placeholder="Write your Binary Search function in Python, Java, C, or C++ (or click 'Insert Starter Template')..."
+          ></textarea>
+
+          <div class="code-lab-actions">
+            <span class="composer-hint">Checks bounds, midpoint, ±1 narrowing, loop condition &amp; edge cases (uses 1 turn)</span>
+            <button id="checkCodeBtn" type="button" class="btn btn-primary">
+              Ask Tutor to Check Code
+            </button>
+          </div>
+        </section>
       </section>
     </main>
   </div>
