@@ -5,6 +5,14 @@
   const DEFAULT_TARGET = 31;
   const MIN_ARRAY_LENGTH = 2;
   const MAX_ARRAY_LENGTH = 100;
+  const SUPPORTED_THEMES = ['light', 'dark', 'read'];
+  const THEME_STORAGE_KEY = 'binarylab-theme';
+
+  function normalizeTheme(rawTheme) {
+    if (typeof rawTheme !== 'string') return 'light';
+    const cleaned = rawTheme.trim().toLowerCase();
+    return SUPPORTED_THEMES.includes(cleaned) ? cleaned : 'light';
+  }
 
   function toBase64Url(str) {
     const bytes = new TextEncoder().encode(str);
@@ -117,6 +125,7 @@
     module.exports = {
       encodeSharePayload,
       decodeSharePayload,
+      normalizeTheme,
     };
   }
 
@@ -430,6 +439,7 @@
   const hintsStatusEl = document.getElementById('hintsStatus');
   const clarificationStatusEl = document.getElementById('clarificationStatus');
   const runStateStatusEl = document.getElementById('runStateStatus');
+  const themeBtnEls = Array.from(document.querySelectorAll('.theme-btn'));
   const langBtnEls = Array.from(document.querySelectorAll('.lang-btn'));
 
   const problemKickerEl = document.getElementById('problemKicker');
@@ -1039,6 +1049,45 @@
     updateScratchpadUI();
     updateStatusUI();
   }
+
+  // Theme switcher with localStorage persistence
+  function loadSavedTheme() {
+    try {
+      return normalizeTheme(window.localStorage.getItem(THEME_STORAGE_KEY));
+    } catch {
+      return 'light';
+    }
+  }
+
+  function persistTheme(theme) {
+    try {
+      window.localStorage.setItem(THEME_STORAGE_KEY, theme);
+    } catch {
+      // Ignore storage failures in restricted contexts
+    }
+  }
+
+  let selectedTheme = loadSavedTheme();
+
+  function applyTheme(theme) {
+    selectedTheme = normalizeTheme(theme);
+    document.documentElement.setAttribute('data-theme', selectedTheme);
+    themeBtnEls.forEach((btn) => {
+      const isSelected = btn.dataset.themeChoice === selectedTheme;
+      btn.classList.toggle('is-active', isSelected);
+      btn.setAttribute('aria-pressed', String(isSelected));
+    });
+  }
+
+  themeBtnEls.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const nextTheme = normalizeTheme(btn.dataset.themeChoice);
+      applyTheme(nextTheme);
+      persistTheme(nextTheme);
+    });
+  });
+
+  applyTheme(selectedTheme);
 
   // Language switcher
   function updateLanguageUI() {

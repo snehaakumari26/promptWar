@@ -937,3 +937,26 @@ test('Share Link: snapshot encoding, UTF-8 decoding, invalid-link safety, and UI
   assert.match(appJs, /Share Link/);
   assert.match(readme, /\[YOUR_LIVE_VERCEL_URL\]/);
 });
+
+test('Theme switcher: Light, Dark, and Read modes, normalization, CSS tokens, and persistence', () => {
+  const { normalizeTheme } = require('../public/app.js');
+
+  assert.equal(normalizeTheme('light'), 'light');
+  assert.equal(normalizeTheme('DARK'), 'dark');
+  assert.equal(normalizeTheme('Read'), 'read');
+  assert.equal(normalizeTheme('neon'), 'light');
+  assert.equal(normalizeTheme(undefined), 'light');
+
+  const html = fs.readFileSync(path.join(__dirname, '..', 'public', 'index.html'), 'utf8');
+  const css = fs.readFileSync(path.join(__dirname, '..', 'public', 'style.css'), 'utf8');
+  const appJs = fs.readFileSync(path.join(__dirname, '..', 'public', 'app.js'), 'utf8');
+
+  assert.match(html, /data-theme-choice="light"[^>]*>Light</);
+  assert.match(html, /data-theme-choice="dark"[^>]*>Dark</);
+  assert.match(html, /data-theme-choice="read"[^>]*>Read</);
+  assert.match(css, /\[data-theme="light"\]/);
+  assert.match(css, /\[data-theme="dark"\]/);
+  assert.match(css, /\[data-theme="read"\]/);
+  assert.match(appJs, /localStorage/);
+  assert.match(appJs, /data-theme/);
+});
