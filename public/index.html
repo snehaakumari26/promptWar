@@ -200,6 +200,30 @@
             </div>
           </div>
 
+          <div id="shareToast" class="share-toast hidden" role="status" aria-live="polite">
+            <span id="shareToastText" class="share-toast-text"></span>
+            <input
+              id="shareUrlOutput"
+              type="text"
+              class="share-url-input hidden"
+              readonly
+              aria-label="Shareable Q&A URL"
+            />
+            <button id="dismissShareToastBtn" type="button" class="share-toast-close" aria-label="Dismiss share notice">
+              Close
+            </button>
+          </div>
+
+          <div id="sharedBanner" class="shared-banner hidden" aria-live="polite">
+            <div class="shared-banner-copy">
+              <strong>Viewing Shared Q&amp;A Snapshot</strong>
+              <span id="sharedBannerMeta"></span>
+            </div>
+            <button id="exitShareBtn" type="button" class="btn btn-ghost btn-sm">
+              Start Fresh Run
+            </button>
+          </div>
+
           <div id="chatLog" class="tutor-log" role="log" aria-live="polite" aria-label="Socratic tutor log">
             <!-- Structured reasoning entries rendered by app.js -->
           </div>

@@ -886,3 +886,54 @@ test('Enhancements: unsorted auto-sort, 100-item custom arrays, and custom quest
   assert.match(html, /id="customQuestionInput"/);
   assert.match(css, /\.array-grid\.is-compact/);
 });
+
+test('Share Link: snapshot encoding, UTF-8 decoding, invalid-link safety, and UI controls', () => {
+  const { encodeSharePayload, decodeSharePayload } = require('../public/app.js');
+
+  const snapshot = {
+    array: [2, 5, 9, 14, 21],
+    target: 14,
+    learnerPrompt: 'How do I check mid in Python?',
+    tutorResponse: 'पहले low=0 और high=4 से mid निकालें और array[mid] जांचें।',
+    actionTag: 'hint_1',
+    language: 'hi',
+    codeLanguage: 'python',
+    customQuestion: 'Check integer division',
+    understandingLabel: 'Developing',
+    workedSolution: null,
+    apiKey: 'SHOULD_NEVER_BE_INCLUDED',
+  };
+
+  const token = encodeSharePayload(snapshot);
+  assert.ok(token.length > 10);
+  assert.ok(!token.includes('SHOULD_NEVER_BE_INCLUDED'));
+
+  // Round-trip via full URL hash and query parameter
+  const fromHash = decodeSharePayload(`https://binarylab.vercel.app/#share=${token}`);
+  assert.deepEqual(fromHash.array, [2, 5, 9, 14, 21]);
+  assert.equal(fromHash.target, 14);
+  assert.equal(fromHash.tutorResponse, snapshot.tutorResponse);
+  assert.equal(fromHash.actionTag, 'hint_1');
+  assert.equal(fromHash.language, 'hi');
+  assert.equal(fromHash.codeLanguage, 'python');
+  assert.equal(fromHash.customQuestion, 'Check integer division');
+  assert.equal(fromHash.understandingLabel, 'Developing');
+  assert.equal(fromHash.apiKey, undefined);
+
+  const fromQuery = decodeSharePayload(`?share=${token}`);
+  assert.equal(fromQuery.tutorResponse, snapshot.tutorResponse);
+
+  // Corrupt or empty tokens fail safely without throwing
+  assert.equal(decodeSharePayload(''), null);
+  assert.equal(decodeSharePayload('#share=not_valid_base64!!!'), null);
+  assert.equal(decodeSharePayload('#share=e30'), null); // '{}' missing tutorResponse
+
+  // Frontend exposes Share Link toast, shared snapshot banner, and README placeholder
+  const html = fs.readFileSync(path.join(__dirname, '..', 'public', 'index.html'), 'utf8');
+  const appJs = fs.readFileSync(path.join(__dirname, '..', 'public', 'app.js'), 'utf8');
+  const readme = fs.readFileSync(path.join(__dirname, '..', 'README.md'), 'utf8');
+  assert.match(html, /id="shareToast"/);
+  assert.match(html, /id="sharedBanner"/);
+  assert.match(appJs, /Share Link/);
+  assert.match(readme, /\[YOUR_LIVE_VERCEL_URL\]/);
+});

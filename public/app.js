@@ -1,16 +1,131 @@
 (() => {
   'use strict';
 
+  const DEFAULT_ARRAY = [3, 8, 12, 17, 23, 31, 38, 42, 56];
+  const DEFAULT_TARGET = 31;
+  const MIN_ARRAY_LENGTH = 2;
+  const MAX_ARRAY_LENGTH = 100;
+
+  function toBase64Url(str) {
+    const bytes = new TextEncoder().encode(str);
+    let binary = '';
+    for (let i = 0; i < bytes.length; i += 1) {
+      binary += String.fromCharCode(bytes[i]);
+    }
+    return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
+  }
+
+  function fromBase64Url(b64url) {
+    const cleaned = String(b64url || '').trim();
+    if (!cleaned) return '';
+    const padded = cleaned
+      .replace(/-/g, '+')
+      .replace(/_/g, '/')
+      .padEnd(Math.ceil(cleaned.length / 4) * 4, '=');
+    const binary = atob(padded);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i += 1) {
+      bytes[i] = binary.charCodeAt(i);
+    }
+    return new TextDecoder().decode(bytes);
+  }
+
+  function encodeSharePayload(snapshot) {
+    if (!snapshot || typeof snapshot !== 'object') return '';
+    const safeArray = Array.isArray(snapshot.array) &&
+      snapshot.array.length >= MIN_ARRAY_LENGTH &&
+      snapshot.array.length <= MAX_ARRAY_LENGTH &&
+      snapshot.array.every((n) => typeof n === 'number' && Number.isFinite(n))
+      ? [...snapshot.array].sort((a, b) => a - b)
+      : [...DEFAULT_ARRAY];
+    const safeTarget =
+      typeof snapshot.target === 'number' && Number.isFinite(snapshot.target)
+        ? snapshot.target
+        : DEFAULT_TARGET;
+
+    const payload = {
+      v: 1,
+      array: safeArray,
+      target: safeTarget,
+      learnerPrompt: typeof snapshot.learnerPrompt === 'string' ? snapshot.learnerPrompt.slice(0, 3000) : '',
+      tutorResponse: typeof snapshot.tutorResponse === 'string' ? snapshot.tutorResponse.slice(0, 3000) : '',
+      actionTag: typeof snapshot.actionTag === 'string' ? snapshot.actionTag.slice(0, 40) : null,
+      language: typeof snapshot.language === 'string' ? snapshot.language.slice(0, 16) : 'en',
+      codeLanguage: typeof snapshot.codeLanguage === 'string' ? snapshot.codeLanguage.slice(0, 16) : null,
+      customQuestion: typeof snapshot.customQuestion === 'string' ? snapshot.customQuestion.slice(0, 600) : '',
+      understandingLabel: typeof snapshot.understandingLabel === 'string' ? snapshot.understandingLabel.slice(0, 60) : null,
+      workedSolution: typeof snapshot.workedSolution === 'string' ? snapshot.workedSolution.slice(0, 2000) : null,
+    };
+
+    return toBase64Url(JSON.stringify(payload));
+  }
+
+  function extractShareToken(rawInput) {
+    if (typeof rawInput !== 'string') return '';
+    const trimmed = rawInput.trim();
+    if (!trimmed) return '';
+    const hashMatch = trimmed.match(/#(?:.*&)?share=([A-Za-z0-9_-]+)/);
+    if (hashMatch) return hashMatch[1];
+    const queryMatch = trimmed.match(/[?&]share=([A-Za-z0-9_-]+)/);
+    if (queryMatch) return queryMatch[1];
+    if (/^[A-Za-z0-9_-]+$/.test(trimmed)) return trimmed;
+    return '';
+  }
+
+  function decodeSharePayload(rawInput) {
+    try {
+      const token = extractShareToken(rawInput);
+      if (!token || token.length > 16000) return null;
+      const jsonStr = fromBase64Url(token);
+      if (!jsonStr) return null;
+      const parsed = JSON.parse(jsonStr);
+      if (!parsed || typeof parsed !== 'object' || typeof parsed.tutorResponse !== 'string') {
+        return null;
+      }
+
+      const validArray =
+        Array.isArray(parsed.array) &&
+        parsed.array.length >= MIN_ARRAY_LENGTH &&
+        parsed.array.length <= MAX_ARRAY_LENGTH &&
+        parsed.array.every((n) => typeof n === 'number' && Number.isFinite(n))
+          ? [...parsed.array].sort((a, b) => a - b)
+          : [...DEFAULT_ARRAY];
+      const validTarget =
+        typeof parsed.target === 'number' && Number.isFinite(parsed.target)
+          ? parsed.target
+          : DEFAULT_TARGET;
+
+      return {
+        v: 1,
+        array: validArray,
+        target: validTarget,
+        learnerPrompt: typeof parsed.learnerPrompt === 'string' ? parsed.learnerPrompt : '',
+        tutorResponse: parsed.tutorResponse,
+        actionTag: typeof parsed.actionTag === 'string' ? parsed.actionTag : null,
+        language: typeof parsed.language === 'string' ? parsed.language : 'en',
+        codeLanguage: typeof parsed.codeLanguage === 'string' ? parsed.codeLanguage : null,
+        customQuestion: typeof parsed.customQuestion === 'string' ? parsed.customQuestion : '',
+        understandingLabel: typeof parsed.understandingLabel === 'string' ? parsed.understandingLabel : null,
+        workedSolution: typeof parsed.workedSolution === 'string' ? parsed.workedSolution : null,
+      };
+    } catch {
+      return null;
+    }
+  }
+
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = {
+      encodeSharePayload,
+      decodeSharePayload,
+    };
+  }
+
   if (typeof window === 'undefined' || typeof document === 'undefined') {
     return;
   }
 
   const MAX_TURNS = 3;
   const MAX_HINTS = 2;
-  const MIN_ARRAY_LENGTH = 2;
-  const MAX_ARRAY_LENGTH = 100;
-  const DEFAULT_ARRAY = [3, 8, 12, 17, 23, 31, 38, 42, 56];
-  const DEFAULT_TARGET = 31;
 
   const ACTION_META = {
     clarify: { label: 'Clarification', className: 'tag-clarify' },
@@ -354,6 +469,15 @@
   const codeEditorEl = document.getElementById('codeEditor');
   const checkCodeBtnEl = document.getElementById('checkCodeBtn');
 
+  const shareToastEl = document.getElementById('shareToast');
+  const shareToastTextEl = document.getElementById('shareToastText');
+  const shareUrlOutputEl = document.getElementById('shareUrlOutput');
+  const dismissShareToastBtnEl = document.getElementById('dismissShareToastBtn');
+
+  const sharedBannerEl = document.getElementById('sharedBanner');
+  const sharedBannerMetaEl = document.getElementById('sharedBannerMeta');
+  const exitShareBtnEl = document.getElementById('exitShareBtn');
+
   function showCustomFeedback(text, isWarning = false) {
     if (!text) {
       customProblemFeedbackEl.textContent = '';
@@ -447,7 +571,56 @@
     });
   }
 
-  function appendLogEntry(role, content, actionTag) {
+  function hideShareToast() {
+    shareToastEl.classList.add('hidden');
+    shareToastTextEl.textContent = '';
+    shareUrlOutputEl.value = '';
+    shareUrlOutputEl.classList.add('hidden');
+  }
+
+  function showShareToast(message, shareUrl, showFallbackInput = false) {
+    shareToastTextEl.textContent = message;
+    if (showFallbackInput && shareUrl) {
+      shareUrlOutputEl.value = shareUrl;
+      shareUrlOutputEl.classList.remove('hidden');
+    } else {
+      shareUrlOutputEl.value = '';
+      shareUrlOutputEl.classList.add('hidden');
+    }
+    shareToastEl.classList.remove('hidden');
+  }
+
+  async function copyShareSnapshot(snapshot, triggerBtn) {
+    const encoded = encodeSharePayload(snapshot);
+    const shareUrl = `${window.location.origin}${window.location.pathname}#share=${encoded}`;
+
+    let copied = false;
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      try {
+        await navigator.clipboard.writeText(shareUrl);
+        copied = true;
+      } catch {
+        copied = false;
+      }
+    }
+
+    if (copied) {
+      if (triggerBtn) {
+        const origText = triggerBtn.textContent;
+        triggerBtn.textContent = 'Copied!';
+        setTimeout(() => {
+          triggerBtn.textContent = origText;
+        }, 1600);
+      }
+      showShareToast('Shareable Q&A link copied to clipboard.', shareUrl, false);
+    } else {
+      showShareToast('Clipboard unavailable — copy this Q&A link:', shareUrl, true);
+      shareUrlOutputEl.focus();
+      shareUrlOutputEl.select();
+    }
+  }
+
+  function appendLogEntry(role, content, actionTag, shareSnapshot = null) {
     const entry = document.createElement('article');
     entry.className = `log-entry ${role}`;
 
@@ -459,11 +632,30 @@
     speaker.textContent = role === 'learner' ? 'Learner' : 'Tutor';
     head.appendChild(speaker);
 
+    const headActions = document.createElement('div');
+    headActions.className = 'log-head-actions';
+
     if (actionTag && ACTION_META[actionTag]) {
       const tag = document.createElement('span');
       tag.className = `log-tag ${ACTION_META[actionTag].className}`.trim();
       tag.textContent = ACTION_META[actionTag].label;
-      head.appendChild(tag);
+      headActions.appendChild(tag);
+    }
+
+    if (role === 'tutor' && shareSnapshot) {
+      const shareBtn = document.createElement('button');
+      shareBtn.type = 'button';
+      shareBtn.className = 'share-link-btn';
+      shareBtn.textContent = 'Share Link';
+      shareBtn.setAttribute('aria-label', 'Copy shareable link for this tutor response');
+      shareBtn.addEventListener('click', () => {
+        copyShareSnapshot(shareSnapshot, shareBtn);
+      });
+      headActions.appendChild(shareBtn);
+    }
+
+    if (headActions.childNodes.length > 0) {
+      head.appendChild(headActions);
     }
 
     const body = document.createElement('div');
@@ -720,7 +912,19 @@
       chatHistory.push({ role: 'learner', content: displayMessage });
       if (data.tutorMessage) {
         chatHistory.push({ role: 'tutor', content: data.tutorMessage });
-        appendLogEntry('tutor', data.tutorMessage, data.action);
+        const snapshot = {
+          array: activeProblem.array,
+          target: activeProblem.target,
+          learnerPrompt: displayMessage,
+          tutorResponse: data.tutorMessage,
+          actionTag: data.action || null,
+          language: selectedLanguage,
+          codeLanguage: codeLanguage || null,
+          customQuestion: trimmedQuestion || '',
+          understandingLabel: (data.summary && data.summary.understandingLabel) || null,
+          workedSolution: data.workedSolution || null,
+        };
+        appendLogEntry('tutor', data.tutorMessage, data.action, snapshot);
       }
 
       if (data.state) {
@@ -746,7 +950,24 @@
     }
   }
 
-  function startNewRun() {
+  function clearShareHashFromUrl() {
+    if (window.location.hash && window.location.hash.includes('share=')) {
+      if (window.history && typeof window.history.replaceState === 'function') {
+        window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}`);
+      } else {
+        window.location.hash = '';
+      }
+    }
+  }
+
+  function startNewRun(options = {}) {
+    if (options.clearShareHash !== false) {
+      clearShareHashFromUrl();
+    }
+    sharedBannerEl.classList.add('hidden');
+    sharedBannerMetaEl.textContent = '';
+    hideShareToast();
+
     runState = createFreshState();
     chatHistory = [];
     isSubmitting = false;
@@ -762,6 +983,61 @@
     updateScratchpadUI();
     updateStatusUI();
     learnerInputEl.focus();
+  }
+
+  function loadSharedSnapshot(snapshot) {
+    const matchesDefault =
+      snapshot.target === DEFAULT_TARGET &&
+      snapshot.array.length === DEFAULT_ARRAY.length &&
+      snapshot.array.every((val, idx) => val === DEFAULT_ARRAY[idx]);
+
+    activeProblem = {
+      array: snapshot.array,
+      target: snapshot.target,
+      isCustom: !matchesDefault,
+    };
+    if (snapshot.language === 'en' || snapshot.language === 'hinglish' || snapshot.language === 'hi') {
+      selectedLanguage = snapshot.language;
+      updateLanguageUI();
+    }
+
+    runState = createFreshState();
+    chatHistory = [];
+    isSubmitting = false;
+    scratchpadMarks = { L: null, M: null, H: null };
+    activeTraceIter = null;
+
+    renderProblemCard();
+    chatLogEl.innerHTML = '';
+    renderSummary(null, null);
+    hideShareToast();
+
+    const metaParts = [`Array (${snapshot.array.length} items)`, `Target ${snapshot.target}`];
+    if (snapshot.understandingLabel) {
+      metaParts.push(snapshot.understandingLabel);
+    }
+    sharedBannerMetaEl.textContent = metaParts.join(' · ');
+    sharedBannerEl.classList.remove('hidden');
+
+    if (snapshot.learnerPrompt) {
+      appendLogEntry('learner', snapshot.learnerPrompt);
+    }
+    appendLogEntry('tutor', snapshot.tutorResponse, snapshot.actionTag, snapshot);
+
+    if (snapshot.workedSolution) {
+      renderSummary(
+        {
+          understandingLabel: snapshot.understandingLabel || 'Getting Started',
+          explanation: 'Shared worked solution snapshot from BinaryLab.',
+          nextStep: 'Click "Start Fresh Run" to try tracing or coding this problem yourself.',
+        },
+        snapshot.workedSolution
+      );
+    }
+
+    updateVisualTraceUI();
+    updateScratchpadUI();
+    updateStatusUI();
   }
 
   // Language switcher
@@ -902,5 +1178,19 @@
     });
   });
 
-  startNewRun();
+  dismissShareToastBtnEl.addEventListener('click', () => {
+    hideShareToast();
+  });
+
+  exitShareBtnEl.addEventListener('click', () => {
+    activeProblem = createDefaultProblem();
+    startNewRun({ clearShareHash: true });
+  });
+
+  const initialShared = decodeSharePayload(window.location.hash || window.location.search);
+  if (initialShared) {
+    loadSharedSnapshot(initialShared);
+  } else {
+    startNewRun({ clearShareHash: false });
+  }
 })();
