@@ -3,64 +3,99 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BinaryLab</title>
+  <title>BinaryLab — Teach, Don't Tell</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
     rel="stylesheet"
   />
   <link rel="stylesheet" href="/style.css" />
 </head>
 <body>
-  <div class="desk-shell">
-    <header class="desk-header">
+  <div class="lab-shell">
+    <header class="topbar">
       <div class="brand">
-        <div class="brand-eyebrow">Teach, Don't Tell · Binary Search</div>
-        <h1>BinaryLab</h1>
-        <p class="subtitle">Master Binary Search by thinking through each step.</p>
+        <div class="brand-mark" aria-hidden="true">
+          <span>[mid]</span>
+        </div>
+        <div class="brand-copy">
+          <div class="brand-title-row">
+            <h1>BinaryLab</h1>
+            <span class="brand-tag">Teach, Don't Tell</span>
+          </div>
+          <p class="subtitle">Binary Search reasoning &amp; Socratic code workbench</p>
+        </div>
       </div>
-      <div class="header-actions">
+
+      <section class="telemetry-strip" aria-label="Live session status" aria-live="polite">
+        <div class="telemetry-cell telemetry-turns">
+          <span class="telemetry-label">Turns</span>
+          <div class="telemetry-value-row">
+            <div id="turnDots" class="turn-segments" aria-hidden="true">
+              <span class="turn-seg" data-turn="1"></span>
+              <span class="turn-seg" data-turn="2"></span>
+              <span class="turn-seg" data-turn="3"></span>
+            </div>
+            <strong id="turnStatus" class="telemetry-value">Turn 1 / 3</strong>
+          </div>
+        </div>
+        <div class="telemetry-cell">
+          <span class="telemetry-label">Hints</span>
+          <strong id="hintsStatus" class="telemetry-value">0 / 2</strong>
+        </div>
+        <div class="telemetry-cell">
+          <span class="telemetry-label">Clarification</span>
+          <strong id="clarificationStatus" class="telemetry-value">Available</strong>
+        </div>
+        <div class="telemetry-cell">
+          <span class="telemetry-label">Status</span>
+          <strong id="runStateStatus" class="telemetry-value">Active</strong>
+        </div>
+      </section>
+
+      <div class="topbar-controls">
         <div class="lang-switcher" role="group" aria-label="Tutor language">
           <button type="button" class="lang-btn is-active" data-lang="en" aria-pressed="true">English</button>
           <button type="button" class="lang-btn" data-lang="hinglish" aria-pressed="false">Hinglish</button>
           <button type="button" class="lang-btn" data-lang="hi" aria-pressed="false">Hindi</button>
         </div>
-        <span id="providerBadge" class="provider-badge" aria-live="polite">Ready</span>
-        <button id="newRunBtn" type="button" class="btn btn-secondary">
-          Start New Run
-        </button>
       </div>
     </header>
 
-    <main class="desk-grid">
-      <aside class="problem-pane" aria-label="Pinned Practice Problem">
-        <section class="card problem-card">
-          <div class="card-top-row">
-            <span id="problemKicker" class="section-kicker">Practice Problem · Pinned</span>
-            <span id="targetBadge" class="target-badge">Target: 31</span>
+    <main class="workbench-grid">
+      <!-- Left Inspector Panel -->
+      <aside class="inspector-pane" aria-label="Array Inspector and Problem Controls">
+        <section class="panel inspector-panel">
+          <div class="panel-header">
+            <div>
+              <span id="problemKicker" class="eyebrow">Practice Array · Default</span>
+              <h2>Memory &amp; Pointer Inspector</h2>
+            </div>
+            <div class="target-readout">
+              <span class="target-caption">Target</span>
+              <strong id="targetBadge" class="target-value">31</strong>
+            </div>
           </div>
 
-          <h2 class="problem-title">Trace Binary Search</h2>
-
-          <div class="array-header-row">
-            <span id="arrayCaption" class="array-caption">Sorted Array (0-based indices 0–8)</span>
+          <div class="array-toolbar">
+            <span id="arrayCaption" class="array-caption">0-based indices 0–8</span>
             <button
               id="scratchpadToggleBtn"
               type="button"
               class="scratchpad-toggle"
               aria-pressed="false"
             >
-              Scratchpad Mode: Off
+              Scratchpad: Off
             </button>
           </div>
 
           <div id="scratchpadToolbar" class="scratchpad-toolbar hidden" aria-label="Scratchpad pointer markers">
-            <span class="toolbar-label">Place marker:</span>
+            <span class="toolbar-label">Marker</span>
             <div class="marker-brushes" role="group" aria-label="Select pointer marker">
-              <button type="button" class="brush-btn is-selected" data-marker="L">L <small>low</small></button>
-              <button type="button" class="brush-btn" data-marker="M">M <small>mid</small></button>
-              <button type="button" class="brush-btn" data-marker="H">H <small>high</small></button>
+              <button type="button" class="brush-btn is-selected" data-marker="L">L <span>low</span></button>
+              <button type="button" class="brush-btn" data-marker="M">M <span>mid</span></button>
+              <button type="button" class="brush-btn" data-marker="H">H <span>high</span></button>
             </div>
             <button id="clearScratchpadBtn" type="button" class="clear-marks-btn">Clear</button>
           </div>
@@ -80,19 +115,16 @@
             <p id="visualTraceCaption" class="visual-trace-caption"></p>
           </section>
 
-          <div class="task-box">
-            <h3>Your Task</h3>
+          <div class="task-block">
+            <span class="eyebrow">Prompt</span>
             <p id="taskPrompt">
-              Explain how Binary Search locates <strong>31</strong>: include initial
-              <code>low</code> and <code>high</code>, each <code>mid</code> index and value,
-              every <code>low</code>/<code>high</code> update, the final index, and the number
-              of middle elements inspected.
+              Explain how Binary Search locates 31: include initial low and high (0 and 8), each mid index and value, every low/high update, the final outcome, and the number of middle elements inspected.
             </p>
           </div>
 
-          <details id="customProblemDrawer" class="custom-problem-drawer">
+          <details id="customProblemDrawer" class="accordion">
             <summary>Custom Problem (Optional)</summary>
-            <form id="customProblemForm" class="custom-problem-body" novalidate>
+            <form id="customProblemForm" class="accordion-body" novalidate>
               <div class="field-group">
                 <label for="customArrayInput">Sorted Array (2–15 numbers, comma-separated)</label>
                 <input
@@ -115,7 +147,7 @@
                 <button id="applyCustomBtn" type="submit" class="btn btn-primary btn-sm">
                   Apply Custom Problem
                 </button>
-                <button id="resetDefaultBtn" type="button" class="btn btn-secondary btn-sm">
+                <button id="resetDefaultBtn" type="button" class="btn btn-ghost btn-sm">
                   Reset to Default
                 </button>
               </div>
@@ -123,9 +155,9 @@
             </form>
           </details>
 
-          <details class="learning-notes">
+          <details class="accordion">
             <summary>Learning Notes (Concept Card Reference)</summary>
-            <div class="notes-body">
+            <div class="accordion-body notes-list">
               <div class="note-item">
                 <strong>Prerequisite &amp; Indexing</strong>
                 <p>Binary Search requires a sorted array. Indices span <code>0</code> to <code>array.length - 1</code> using 0-based indexing.</p>
@@ -147,49 +179,39 @@
         </section>
       </aside>
 
-      <section class="notebook-pane" aria-label="Socratic Tutor Notebook">
-        <div class="card notebook-card">
-          <div class="progress-strip" aria-label="Session progress" aria-live="polite">
-            <div class="strip-item strip-turns">
-              <span class="strip-label">Turns</span>
-              <div class="turn-dots-wrap">
-                <div id="turnDots" class="turn-dots" aria-hidden="true">
-                  <span class="turn-dot" data-turn="1"></span>
-                  <span class="turn-dot" data-turn="2"></span>
-                  <span class="turn-dot" data-turn="3"></span>
-                </div>
-                <strong id="turnStatus" class="strip-value">Turn 1 / 3</strong>
-              </div>
+      <!-- Right Practice Area -->
+      <section class="practice-pane" aria-label="Socratic Tutor and Code Practice">
+        <section class="panel transcript-panel">
+          <div class="panel-header practice-header">
+            <div>
+              <span class="eyebrow">Reasoning &amp; Feedback</span>
+              <h2>Socratic Tutor Log</h2>
             </div>
-            <div class="strip-item">
-              <span class="strip-label">Hints Used</span>
-              <strong id="hintsStatus" class="strip-value">0 / 2</strong>
-            </div>
-            <div class="strip-item">
-              <span class="strip-label">Clarification</span>
-              <strong id="clarificationStatus" class="strip-value">Available (Turn 1)</strong>
-            </div>
-            <div class="strip-item">
-              <span class="strip-label">Run State</span>
-              <strong id="runStateStatus" class="strip-value">Active</strong>
+            <div class="practice-header-actions">
+              <button id="showSolutionBtn" type="button" class="btn btn-amber btn-sm">
+                Show Solution
+              </button>
+              <button id="newRunBtn" type="button" class="btn btn-ghost btn-sm">
+                Start New Run
+              </button>
             </div>
           </div>
 
-          <div id="chatLog" class="notebook-feed" role="log" aria-live="polite" aria-label="Study notebook entries">
-            <!-- Notebook entries rendered by app.js -->
+          <div id="chatLog" class="tutor-log" role="log" aria-live="polite" aria-label="Socratic tutor log">
+            <!-- Structured reasoning entries rendered by app.js -->
           </div>
 
-          <section id="summaryPanel" class="assessment-card hidden" aria-live="polite" aria-label="End-of-Run Understanding Summary">
+          <section id="summaryPanel" class="assessment-card hidden" aria-live="polite" aria-label="End-of-Run Summary">
             <div class="assessment-header">
               <div>
-                <span class="assessment-kicker">End-of-Run Assessment</span>
-                <h3>Understanding Summary</h3>
+                <span class="eyebrow">End-of-Run Summary</span>
+                <h3>Understanding Assessment</h3>
               </div>
               <span id="summaryLabelBadge" class="understanding-badge"></span>
             </div>
             <p id="summaryExplanation" class="assessment-explanation"></p>
             <div class="assessment-next-step">
-              <strong>Recommended Next Step</strong>
+              <span class="next-step-kicker">Recommended Next Step</span>
               <p id="summaryNextStep"></p>
             </div>
             <div id="workedSolutionBox" class="worked-solution hidden">
@@ -198,33 +220,28 @@
             </div>
           </section>
 
-          <form id="tutorForm" class="composer" novalidate>
-            <label for="learnerInput" class="sr-only">Your Binary Search explanation</label>
+          <form id="tutorForm" class="trace-composer" novalidate>
+            <label for="learnerInput" class="sr-only">Explain your Binary Search trace</label>
             <textarea
               id="learnerInput"
               name="message"
               rows="3"
-              placeholder="Write out your step-by-step trace for locating 31 (initial low/high, each mid index & value, updates, final index, middle elements inspected)..."
+              placeholder="Trace how Binary Search locates 31 (initial low/high, each mid index & value, updates, final outcome, middle elements inspected)..."
             ></textarea>
-            <div class="composer-actions">
-              <span class="composer-hint">Enter to submit · Shift+Enter for new line</span>
-              <div class="button-group">
-                <button id="showSolutionBtn" type="button" class="btn btn-outline">
-                  Show Solution
-                </button>
-                <button id="sendBtn" type="submit" class="btn btn-primary">
-                  Submit Step
-                </button>
-              </div>
+            <div class="composer-bar">
+              <span class="composer-hint">Enter to send · Shift+Enter for new line</span>
+              <button id="sendBtn" type="submit" class="btn btn-primary">
+                Send
+              </button>
             </div>
           </form>
-        </div>
+        </section>
 
-        <section class="card code-lab-card" aria-label="Binary Search Code Editor and Tutor Review">
-          <div class="code-lab-header">
+        <section class="panel code-lab-panel" aria-label="Code Editor and Tutor Code Review">
+          <div class="panel-header code-lab-header">
             <div>
-              <span class="section-kicker">Code-Writing &amp; Review Space</span>
-              <h3>Implement Binary Search</h3>
+              <span class="eyebrow">Code Workbench</span>
+              <h3>Binary Search Implementation</h3>
             </div>
             <div class="code-lab-controls">
               <label for="codeLanguageSelect" class="sr-only">Programming language</label>
@@ -234,23 +251,23 @@
                 <option value="c">C</option>
                 <option value="cpp">C++</option>
               </select>
-              <button id="insertTemplateBtn" type="button" class="btn btn-secondary btn-sm">
+              <button id="insertTemplateBtn" type="button" class="btn btn-ghost btn-sm">
                 Insert Starter Template
               </button>
             </div>
           </div>
 
-          <label for="codeEditor" class="sr-only">Write your Binary Search code</label>
+          <label for="codeEditor" class="sr-only">Write Binary Search code</label>
           <textarea
             id="codeEditor"
             class="code-editor"
-            rows="9"
+            rows="8"
             spellcheck="false"
-            placeholder="Write your Binary Search function in Python, Java, C, or C++ (or click 'Insert Starter Template')..."
+            placeholder="Write your Binary Search solution in Python, Java, C, or C++ (or click 'Insert Starter Template')..."
           ></textarea>
 
-          <div class="code-lab-actions">
-            <span class="composer-hint">Checks bounds, midpoint, ±1 narrowing, loop condition &amp; edge cases (uses 1 turn)</span>
+          <div class="composer-bar code-lab-footer">
+            <span class="composer-hint">Checks bounds, integer mid, ±1 updates, termination &amp; edge cases (uses 1 turn)</span>
             <button id="checkCodeBtn" type="button" class="btn btn-primary">
               Ask Tutor to Check Code
             </button>

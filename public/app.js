@@ -92,7 +92,6 @@
       ].join('\n');
     }
 
-    // Default: Python
     return [
       'def binary_search(arr, target):',
       '    # TODO: initialize low and high bounds',
@@ -290,7 +289,6 @@
   const hintsStatusEl = document.getElementById('hintsStatus');
   const clarificationStatusEl = document.getElementById('clarificationStatus');
   const runStateStatusEl = document.getElementById('runStateStatus');
-  const providerBadgeEl = document.getElementById('providerBadge');
   const langBtnEls = Array.from(document.querySelectorAll('.lang-btn'));
 
   const problemKickerEl = document.getElementById('problemKicker');
@@ -346,13 +344,13 @@
     const maxIdx = arr.length - 1;
 
     problemKickerEl.textContent = activeProblem.isCustom
-      ? 'Practice Problem · Custom'
-      : 'Practice Problem · Pinned';
-    targetBadgeEl.textContent = `Target: ${target}`;
-    arrayCaptionEl.textContent = `Sorted Array (0-based indices 0–${maxIdx})`;
+      ? 'Practice Array · Custom'
+      : 'Practice Array · Default';
+    targetBadgeEl.textContent = String(target);
+    arrayCaptionEl.textContent = `0-based indices 0–${maxIdx}`;
 
     taskPromptEl.textContent = `Explain how Binary Search locates ${target}: include initial low and high (0 and ${maxIdx}), each mid index and value, every low/high update, the final outcome, and the number of middle elements inspected.`;
-    learnerInputEl.placeholder = `Write out your step-by-step trace for locating ${target} (initial low/high, each mid index & value, updates, final outcome, middle elements inspected)...`;
+    learnerInputEl.placeholder = `Trace how Binary Search locates ${target} (initial low/high, each mid index & value, updates, final outcome, middle elements inspected)...`;
 
     const cols = Math.min(arr.length, 9);
     arrayGridEl.style.gridTemplateColumns = `repeat(${cols}, minmax(0, 1fr))`;
@@ -366,21 +364,21 @@
       btn.setAttribute('role', 'cell');
       btn.setAttribute('aria-label', `Index ${idx}, value ${val}`);
 
-      const markers = document.createElement('span');
-      markers.className = 'tile-markers';
-      markers.setAttribute('aria-hidden', 'true');
+      const idxSpan = document.createElement('span');
+      idxSpan.className = 'tile-idx';
+      idxSpan.textContent = String(idx);
 
       const valSpan = document.createElement('span');
       valSpan.className = 'tile-val';
       valSpan.textContent = String(val);
 
-      const idxSpan = document.createElement('span');
-      idxSpan.className = 'tile-idx';
-      idxSpan.textContent = String(idx);
+      const markers = document.createElement('span');
+      markers.className = 'tile-markers';
+      markers.setAttribute('aria-hidden', 'true');
 
-      btn.appendChild(markers);
-      btn.appendChild(valSpan);
       btn.appendChild(idxSpan);
+      btn.appendChild(valSpan);
+      btn.appendChild(markers);
 
       btn.addEventListener('click', () => {
         if (!scratchpadEnabled || (runState.ended && runState.solutionRevealed)) {
@@ -415,58 +413,43 @@
     });
   }
 
-  function appendNotebookEntry(role, content, actionTag) {
+  function appendLogEntry(role, content, actionTag) {
     const entry = document.createElement('article');
-    entry.className = `entry ${role}`;
+    entry.className = `log-entry ${role}`;
 
-    const meta = document.createElement('div');
-    meta.className = 'entry-meta';
+    const head = document.createElement('div');
+    head.className = 'log-entry-head';
 
     const speaker = document.createElement('span');
-    speaker.className = 'entry-speaker';
-    speaker.textContent = role === 'learner' ? 'Learner Note' : 'Tutor';
-    meta.appendChild(speaker);
+    speaker.className = 'log-role';
+    speaker.textContent = role === 'learner' ? 'Learner' : 'Tutor';
+    head.appendChild(speaker);
 
     if (actionTag && ACTION_META[actionTag]) {
       const tag = document.createElement('span');
-      tag.className = `entry-tag ${ACTION_META[actionTag].className}`.trim();
+      tag.className = `log-tag ${ACTION_META[actionTag].className}`.trim();
       tag.textContent = ACTION_META[actionTag].label;
-      meta.appendChild(tag);
+      head.appendChild(tag);
     }
 
     const body = document.createElement('div');
     body.textContent = content;
 
-    entry.appendChild(meta);
+    entry.appendChild(head);
     entry.appendChild(body);
     chatLogEl.appendChild(entry);
     chatLogEl.scrollTop = chatLogEl.scrollHeight;
   }
 
-  function updateProviderBadge(provider) {
-    providerBadgeEl.classList.remove('is-gemini', 'is-fallback');
-    if (provider === 'gemini') {
-      providerBadgeEl.textContent = 'Gemini Tutor';
-      providerBadgeEl.classList.add('is-gemini');
-    } else if (provider === 'fallback') {
-      providerBadgeEl.textContent = 'Fallback';
-      providerBadgeEl.classList.add('is-fallback');
-    } else if (provider === 'state-machine') {
-      providerBadgeEl.textContent = 'Rule Guard';
-    } else {
-      providerBadgeEl.textContent = 'Ready';
-    }
-  }
-
-  function updateTurnDots() {
-    const dots = turnDotsEl.querySelectorAll('.turn-dot');
-    dots.forEach((dot) => {
-      const dotTurn = Number(dot.dataset.turn);
-      dot.classList.remove('is-used', 'is-current');
-      if (dotTurn <= runState.turnCount) {
-        dot.classList.add('is-used');
-      } else if (!runState.ended && dotTurn === runState.turnCount + 1) {
-        dot.classList.add('is-current');
+  function updateTurnSegments() {
+    const segments = turnDotsEl.querySelectorAll('.turn-seg');
+    segments.forEach((seg) => {
+      const segTurn = Number(seg.dataset.turn);
+      seg.classList.remove('is-used', 'is-current');
+      if (segTurn <= runState.turnCount) {
+        seg.classList.add('is-used');
+      } else if (!runState.ended && segTurn === runState.turnCount + 1) {
+        seg.classList.add('is-current');
       }
     });
   }
@@ -478,16 +461,16 @@
     } else {
       const upcomingTurn = Math.min(MAX_TURNS, runState.turnCount + 1);
       turnStatusEl.textContent = `Turn ${upcomingTurn} / ${MAX_TURNS}`;
-      runStateStatusEl.textContent = isSubmitting ? 'Thinking...' : 'Active';
+      runStateStatusEl.textContent = isSubmitting ? 'Reviewing...' : 'Active';
     }
 
-    updateTurnDots();
+    updateTurnSegments();
     hintsStatusEl.textContent = `${runState.hintsUsed} / ${MAX_HINTS}`;
 
     if (runState.clarificationUsed) {
-      clarificationStatusEl.textContent = 'Used (Turn 1)';
+      clarificationStatusEl.textContent = 'Used';
     } else if (runState.turnCount === 0 && !runState.ended) {
-      clarificationStatusEl.textContent = 'Available (Turn 1)';
+      clarificationStatusEl.textContent = 'Available';
     } else {
       clarificationStatusEl.textContent = 'Not Used';
     }
@@ -563,8 +546,8 @@
 
     scratchpadToggleBtnEl.setAttribute('aria-pressed', String(scratchpadEnabled));
     scratchpadToggleBtnEl.textContent = scratchpadEnabled
-      ? 'Scratchpad Mode: On'
-      : 'Scratchpad Mode: Off';
+      ? 'Scratchpad: On'
+      : 'Scratchpad: Off';
     scratchpadToolbarEl.classList.toggle('hidden', !scratchpadEnabled || traceUnlocked);
 
     brushBtnEls.forEach((btn) => {
@@ -671,7 +654,7 @@
     }
 
     isSubmitting = true;
-    appendNotebookEntry('learner', displayMessage);
+    appendLogEntry('learner', displayMessage);
     if (!showSolution && message.trim()) {
       learnerInputEl.value = '';
     }
@@ -692,15 +675,11 @@
       chatHistory.push({ role: 'learner', content: displayMessage });
       if (data.tutorMessage) {
         chatHistory.push({ role: 'tutor', content: data.tutorMessage });
-        appendNotebookEntry('tutor', data.tutorMessage, data.action);
+        appendLogEntry('tutor', data.tutorMessage, data.action);
       }
 
       if (data.state) {
         runState = data.state;
-      }
-
-      if (data.provider) {
-        updateProviderBadge(data.provider);
       }
 
       if (runState.ended) {
@@ -708,7 +687,7 @@
         updateVisualTraceUI();
       }
     } catch (err) {
-      appendNotebookEntry(
+      appendLogEntry(
         'tutor',
         `Unable to reach the tutor service right now (${err.message}). Please try again.`,
         null
@@ -733,15 +712,14 @@
     chatLogEl.innerHTML = '';
     learnerInputEl.value = '';
     renderSummary(null, null);
-    updateProviderBadge(null);
-    appendNotebookEntry('tutor', buildWelcomePrompt(activeProblem), null);
+    appendLogEntry('tutor', buildWelcomePrompt(activeProblem), null);
     updateVisualTraceUI();
     updateScratchpadUI();
     updateStatusUI();
     learnerInputEl.focus();
   }
 
-  // Language switcher events
+  // Language switcher
   function updateLanguageUI() {
     langBtnEls.forEach((btn) => {
       const isSelected = btn.dataset.lang === selectedLanguage;
@@ -760,7 +738,7 @@
     });
   });
 
-  // Custom problem events
+  // Custom problem controls
   customProblemFormEl.addEventListener('submit', (event) => {
     event.preventDefault();
     const parsed = parseCustomProblemInputs(
@@ -784,7 +762,7 @@
     startNewRun();
   });
 
-  // Scratchpad events
+  // Scratchpad controls
   scratchpadToggleBtnEl.addEventListener('click', () => {
     if (runState.ended && runState.solutionRevealed) return;
     scratchpadEnabled = !scratchpadEnabled;
@@ -803,7 +781,7 @@
     renderArrayTiles();
   });
 
-  // Form & action button events
+  // Trace form & run controls
   tutorFormEl.addEventListener('submit', (event) => {
     event.preventDefault();
     submitTurn({ message: learnerInputEl.value, showSolution: false });
@@ -824,7 +802,7 @@
     startNewRun();
   });
 
-  // Code Lab events
+  // Code workbench controls
   insertTemplateBtnEl.addEventListener('click', () => {
     if (runState.ended || isSubmitting) return;
     codeEditorEl.value = buildStarterTemplate(codeLanguageSelectEl.value, activeProblem);
