@@ -421,11 +421,13 @@ code {
 .panel-header h2 {
   font-size: 1.15rem;
   font-weight: 700;
+  line-height: 1.25;
 }
 
 .panel-header h3 {
   font-size: 1.05rem;
   font-weight: 700;
+  line-height: 1.25;
 }
 
 /* Target Readout */
@@ -973,16 +975,19 @@ code {
 
 .transcript-panel,
 .code-lab-panel {
-  overflow: hidden;
+  overflow: visible;
+  scroll-margin-top: 16px;
 }
 
 .practice-header,
 .code-lab-header {
-  padding: 10px 16px;
+  padding: 13px 16px;
   margin-bottom: 0;
   border-bottom: 1px solid var(--border-subtle);
   background: var(--panel);
+  border-radius: var(--radius) var(--radius) 0 0;
   align-items: center;
+  scroll-margin-top: 16px;
 }
 
 .practice-header-actions,
@@ -1284,6 +1289,7 @@ code {
   padding: 10px 16px 12px;
   background: var(--panel);
   border-top: 1px solid var(--border-subtle);
+  border-radius: 0 0 var(--radius) var(--radius);
 }
 
 .trace-composer textarea {

@@ -985,8 +985,8 @@
     } finally {
       isSubmitting = false;
       updateStatusUI();
-      if (!runState.ended) {
-        learnerInputEl.focus();
+      if (!runState.ended && !codeLanguage) {
+        learnerInputEl.focus({ preventScroll: true });
       }
     }
   }
@@ -1024,7 +1024,9 @@
     updateVisualTraceUI();
     updateScratchpadUI();
     updateStatusUI();
-    learnerInputEl.focus();
+    if (options.autoFocus !== false) {
+      learnerInputEl.focus({ preventScroll: true });
+    }
   }
 
   function loadSharedSnapshot(snapshot) {
@@ -1272,6 +1274,6 @@
   if (initialShared) {
     loadSharedSnapshot(initialShared);
   } else {
-    startNewRun({ clearShareHash: false });
+    startNewRun({ clearShareHash: false, autoFocus: false });
   }
 })();
