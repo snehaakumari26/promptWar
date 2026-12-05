@@ -1,6 +1,6 @@
-# Prompt Design & Guardrail Specification
+# BinaryLab — Prompt Design & Guardrail Specification
 
-This project separates **LLM reasoning** (`api/tutor.js`) from **hard pedagogical invariants** (`lib/stateMachine.js`) so the tutor never drifts from the "Teach, Don't Tell" rules.
+BinaryLab separates **LLM reasoning** (`api/tutor.js`) from **hard pedagogical invariants** (`lib/stateMachine.js`) so the tutor never drifts from the "Teach, Don't Tell" rules.
 
 ## 1. Gemini Structured Output Request
 

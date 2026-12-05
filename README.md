@@ -1,6 +1,6 @@
-# The AI Learning Companion — Teach, Don't Tell
+# BinaryLab — Teach, Don't Tell
 
-A Socratic AI learning companion built for the PromptWars hackathon around a single **Binary Search Concept Card**. Rather than giving away answers immediately, it guides learners step by step with application-enforced turn, hint, clarification, guardrail, and mastery-assessment rules.
+A Socratic AI learning companion built for the PromptWars hackathon around a **Binary Search Concept Card**. Rather than giving away answers immediately, BinaryLab guides learners step by step with application-enforced turn, hint, clarification, guardrail, and mastery-assessment rules.
 
 ## Practice Problem Ground Truth
 
