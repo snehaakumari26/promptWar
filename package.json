@@ -1,0 +1,15 @@
+{
+  "name": "ai-learning-companion",
+  "version": "1.0.0",
+  "description": "The AI Learning Companion — Teach, Don't Tell (Binary Search Concept Card)",
+  "private": true,
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "test": "node --test tests/tutor.test.js"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

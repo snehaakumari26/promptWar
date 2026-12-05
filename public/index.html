@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The AI Learning Companion — Teach, Don't Tell</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="brand">
+        <span class="brand-badge">Teach, Don't Tell</span>
+        <h1>AI Learning Companion</h1>
+        <p class="subtitle">Guided Binary Search reasoning with structured mastery feedback</p>
+      </div>
+      <div class="header-actions">
+        <span id="providerBadge" class="provider-badge" aria-live="polite">Ready</span>
+        <button id="newRunBtn" type="button" class="btn btn-secondary">
+          Start New Run
+        </button>
+      </div>
+    </header>
+
+    <section class="status-bar" aria-label="Session status" aria-live="polite">
+      <div class="status-pill">
+        <span class="status-label">Turn</span>
+        <strong id="turnStatus" class="status-value">Turn 1 / 3</strong>
+      </div>
+      <div class="status-pill">
+        <span class="status-label">Hints Used</span>
+        <strong id="hintsStatus" class="status-value">0 / 2</strong>
+      </div>
+      <div class="status-pill">
+        <span class="status-label">Clarification</span>
+        <strong id="clarificationStatus" class="status-value">Available (Turn 1)</strong>
+      </div>
+      <div class="status-pill status-pill-state">
+        <span class="status-label">Run State</span>
+        <strong id="runStateStatus" class="status-value">Active</strong>
+      </div>
+    </section>
+
+    <main class="workspace-grid">
+      <aside class="problem-column" aria-label="Practice Problem Concept Card">
+        <section class="card problem-card">
+          <div class="card-header">
+            <span class="card-kicker">Concept Card · Always Visible</span>
+            <h2>Practice Problem: Binary Search</h2>
+          </div>
+
+          <div class="target-row">
+            <span class="target-label">Target Value</span>
+            <span class="target-chip">31</span>
+          </div>
+
+          <div class="array-section">
+            <div class="array-caption">Sorted Array (0-based indices)</div>
+            <div class="array-grid" role="table" aria-label="Sorted array values and 0-based indices">
+              <div class="array-cell" role="cell"><span class="idx">0</span><span class="val">3</span></div>
+              <div class="array-cell" role="cell"><span class="idx">1</span><span class="val">8</span></div>
+              <div class="array-cell" role="cell"><span class="idx">2</span><span class="val">12</span></div>
+              <div class="array-cell" role="cell"><span class="idx">3</span><span class="val">17</span></div>
+              <div class="array-cell" role="cell"><span class="idx">4</span><span class="val">23</span></div>
+              <div class="array-cell" role="cell"><span class="idx">5</span><span class="val">31</span></div>
+              <div class="array-cell" role="cell"><span class="idx">6</span><span class="val">38</span></div>
+              <div class="array-cell" role="cell"><span class="idx">7</span><span class="val">42</span></div>
+              <div class="array-cell" role="cell"><span class="idx">8</span><span class="val">56</span></div>
+            </div>
+          </div>
+
+          <div class="task-box">
+            <h3>Your Task</h3>
+            <p>
+              Explain how Binary Search locates <strong>31</strong>: state the initial
+              <code>low</code> and <code>high</code>, each <code>mid</code> index and value,
+              each <code>low</code>/<code>high</code> update, the final index, and the number
+              of middle elements inspected.
+            </p>
+          </div>
+
+          <details class="learning-notes">
+            <summary>Learning Notes (Concept Card Reference)</summary>
+            <div class="notes-body">
+              <div class="note-item">
+                <strong>Prerequisite &amp; Indexing</strong>
+                <p>Binary Search works on sorted arrays. With 9 elements and 0-based indexing, indices span <code>0</code> to <code>8</code>.</p>
+              </div>
+              <div class="note-item">
+                <strong>Middle Index Formula</strong>
+                <p>Compute <code>mid = Math.floor((low + high) / 2)</code> and inspect <code>array[mid]</code>.</p>
+              </div>
+              <div class="note-item">
+                <strong>Boundary Updates</strong>
+                <p>If <code>target &gt; array[mid]</code>, set <code>low = mid + 1</code>. If <code>target &lt; array[mid]</code>, set <code>high = mid - 1</code>.</p>
+              </div>
+              <div class="note-item">
+                <strong>Stopping &amp; Inspection Count</strong>
+                <p>Stop when <code>array[mid] === target</code> (or <code>low &gt; high</code>). Count each <code>array[mid]</code> checked.</p>
+              </div>
+            </div>
+          </details>
+        </section>
+      </aside>
+
+      <section class="tutor-column" aria-label="Tutoring Dialogue">
+        <div class="card chat-card">
+          <div id="chatLog" class="chat-log" role="log" aria-live="polite" aria-label="Conversation history">
+            <!-- Messages populated by app.js -->
+          </div>
+
+          <section id="summaryPanel" class="summary-panel hidden" aria-live="polite" aria-label="End-of-Run Summary">
+            <div class="summary-header">
+              <span class="summary-kicker">End-of-Run Summary</span>
+              <span id="summaryLabelBadge" class="understanding-badge"></span>
+            </div>
+            <p id="summaryExplanation" class="summary-explanation"></p>
+            <div class="summary-next-step">
+              <strong>Recommended Next Step:</strong>
+              <span id="summaryNextStep"></span>
+            </div>
+            <div id="workedSolutionBox" class="worked-solution hidden">
+              <h4>Worked Reference Solution</h4>
+              <pre id="workedSolutionText"></pre>
+            </div>
+          </section>
+
+          <form id="tutorForm" class="composer" novalidate>
+            <label for="learnerInput" class="sr-only">Your Binary Search explanation</label>
+            <textarea
+              id="learnerInput"
+              name="message"
+              rows="3"
+              placeholder="Explain how Binary Search finds 31 (initial low/high, each mid index & value, updates, final index, middle elements inspected)..."
+            ></textarea>
+            <div class="composer-actions">
+              <span class="composer-hint">Press Enter to send · Shift+Enter for new line</span>
+              <div class="button-group">
+                <button id="showSolutionBtn" type="button" class="btn btn-outline">
+                  Show Solution
+                </button>
+                <button id="sendBtn" type="submit" class="btn btn-primary">
+                  Send
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
