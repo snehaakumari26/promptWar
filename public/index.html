@@ -15,16 +15,31 @@
 <body>
   <div class="lab-shell">
     <header class="topbar">
-      <div class="brand">
-        <div class="brand-mark" aria-hidden="true">
-          <span>[mid]</span>
-        </div>
-        <div class="brand-copy">
-          <div class="brand-title-row">
-            <h1>BinaryLab</h1>
-            <span class="brand-tag">Teach, Don't Tell</span>
+      <div class="topbar-main">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <span>[mid]</span>
           </div>
-          <p class="subtitle">Binary Search reasoning &amp; Socratic code workbench</p>
+          <div class="brand-copy">
+            <div class="brand-title-row">
+              <h1>BinaryLab</h1>
+              <span class="brand-tag">Teach, Don't Tell</span>
+            </div>
+            <p class="subtitle">Binary Search Concept Card &amp; Socratic Code Workbench</p>
+          </div>
+        </div>
+
+        <div class="topbar-controls">
+          <div class="theme-switcher" role="group" aria-label="Color theme">
+            <button type="button" class="theme-btn is-active" data-theme-choice="light" aria-pressed="true">Light</button>
+            <button type="button" class="theme-btn" data-theme-choice="dark" aria-pressed="false">Dark</button>
+            <button type="button" class="theme-btn" data-theme-choice="read" aria-pressed="false">Read</button>
+          </div>
+          <div class="lang-switcher" role="group" aria-label="Tutor language">
+            <button type="button" class="lang-btn is-active" data-lang="en" aria-pressed="true">English</button>
+            <button type="button" class="lang-btn" data-lang="hinglish" aria-pressed="false">Hinglish</button>
+            <button type="button" class="lang-btn" data-lang="hi" aria-pressed="false">Hindi</button>
+          </div>
         </div>
       </div>
 
@@ -52,30 +67,21 @@
           <span class="telemetry-label">Status</span>
           <strong id="runStateStatus" class="telemetry-value">Active</strong>
         </div>
+        <div id="tutorEngineCell" class="telemetry-cell hidden">
+          <span class="telemetry-label">Engine</span>
+          <strong id="tutorEngineStatus" class="telemetry-value"></strong>
+        </div>
       </section>
-
-      <div class="topbar-controls">
-        <div class="theme-switcher" role="group" aria-label="Color theme">
-          <button type="button" class="theme-btn is-active" data-theme-choice="light" aria-pressed="true">Light</button>
-          <button type="button" class="theme-btn" data-theme-choice="dark" aria-pressed="false">Dark</button>
-          <button type="button" class="theme-btn" data-theme-choice="read" aria-pressed="false">Read</button>
-        </div>
-        <div class="lang-switcher" role="group" aria-label="Tutor language">
-          <button type="button" class="lang-btn is-active" data-lang="en" aria-pressed="true">English</button>
-          <button type="button" class="lang-btn" data-lang="hinglish" aria-pressed="false">Hinglish</button>
-          <button type="button" class="lang-btn" data-lang="hi" aria-pressed="false">Hindi</button>
-        </div>
-      </div>
     </header>
 
     <main class="workbench-grid">
       <!-- Left Inspector Panel -->
-      <aside class="inspector-pane" aria-label="Array Inspector and Problem Controls">
+      <aside class="inspector-pane" aria-label="Binary Search Concept Card">
         <section class="panel inspector-panel">
           <div class="panel-header">
             <div>
-              <span id="problemKicker" class="eyebrow">Practice Array · Default</span>
-              <h2>Memory &amp; Pointer Inspector</h2>
+              <span id="problemKicker" class="eyebrow">Practice Problem · Default</span>
+              <h2>Binary Search Concept Card</h2>
             </div>
             <div class="target-readout">
               <span class="target-caption">Target</span>
@@ -298,14 +304,16 @@
             />
           </div>
 
-          <label for="codeEditor" class="sr-only">Write Binary Search code</label>
-          <textarea
-            id="codeEditor"
-            class="code-editor"
-            rows="8"
-            spellcheck="false"
-            placeholder="Write your Binary Search solution in Python, Java, C, or C++ (or click 'Insert Starter Template')..."
-          ></textarea>
+          <div class="code-editor-wrap">
+            <label for="codeEditor" class="sr-only">Write Binary Search code</label>
+            <textarea
+              id="codeEditor"
+              class="code-editor"
+              rows="8"
+              spellcheck="false"
+              placeholder="Write your Binary Search solution in Python, Java, C, or C++ (or click 'Insert Starter Template')..."
+            ></textarea>
+          </div>
 
           <div class="composer-bar code-lab-footer">
             <span class="composer-hint">Checks bounds, integer mid, ±1 updates, termination &amp; edge cases (uses 1 turn)</span>

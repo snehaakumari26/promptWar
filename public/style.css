@@ -103,6 +103,8 @@ html,
 body {
   margin: 0;
   padding: 0;
+  max-width: 100%;
+  overflow-x: hidden;
   background: var(--canvas);
   color: var(--ink);
   font-family: var(--font-sans);
@@ -150,23 +152,32 @@ code {
 }
 
 .lab-shell {
-  max-width: 1320px;
+  width: 100%;
+  max-width: 1280px;
   margin: 0 auto;
-  padding: 16px 20px 28px;
+  padding: 14px 18px 28px;
 }
 
 /* Top Bar */
 .topbar {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 18px;
-  padding: 12px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px 16px;
   margin-bottom: 18px;
   background: var(--panel);
   border: 1px solid var(--border);
   border-radius: var(--radius);
   box-shadow: var(--shadow-panel);
+  max-width: 100%;
+}
+
+.topbar-main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 16px;
 }
 
 .brand {
@@ -224,12 +235,13 @@ code {
 /* Telemetry Strip */
 .telemetry-strip {
   display: grid;
-  grid-template-columns: 1.25fr repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
   gap: 8px;
-  padding: 6px 10px;
+  padding: 7px 10px;
   background: var(--recessed);
   border: 1px solid var(--border-subtle);
   border-radius: 10px;
+  width: 100%;
 }
 
 .telemetry-cell {
@@ -339,14 +351,21 @@ code {
 /* Main Workbench Layout */
 .workbench-grid {
   display: grid;
-  grid-template-columns: minmax(340px, 450px) minmax(0, 1fr);
+  grid-template-columns: minmax(310px, 430px) minmax(0, 1fr);
   gap: 18px;
   align-items: start;
+  width: 100%;
+}
+
+.workbench-grid > * {
+  min-width: 0;
+  max-width: 100%;
 }
 
 .inspector-pane {
   position: sticky;
   top: 16px;
+  min-width: 0;
 }
 
 .panel {
@@ -354,6 +373,8 @@ code {
   border: 1px solid var(--border);
   border-radius: var(--radius);
   box-shadow: var(--shadow-panel);
+  min-width: 0;
+  max-width: 100%;
 }
 
 .inspector-panel {
@@ -869,6 +890,8 @@ code {
   display: flex;
   flex-direction: column;
   gap: 16px;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .transcript-panel,
@@ -1278,10 +1301,14 @@ code {
   cursor: not-allowed;
 }
 
+.code-editor-wrap {
+  padding: 12px 18px 0;
+}
+
 .code-editor {
   display: block;
-  width: calc(100% - 36px);
-  margin: 10px 18px 0;
+  width: 100%;
+  margin: 0;
   resize: vertical;
   min-height: 170px;
   padding: 12px 14px;
@@ -1370,12 +1397,7 @@ code {
   border-color: var(--vermilion);
 }
 
-@media (max-width: 1080px) {
-  .topbar {
-    grid-template-columns: 1fr;
-    gap: 12px;
-  }
-
+@media (max-width: 960px) {
   .workbench-grid {
     grid-template-columns: 1fr;
   }
@@ -1403,8 +1425,7 @@ code {
     padding: 6px 2px 3px;
   }
 
-  .code-editor {
-    width: calc(100% - 28px);
-    margin: 12px 14px 0;
+  .code-editor-wrap {
+    padding: 10px 14px 0;
   }
 }

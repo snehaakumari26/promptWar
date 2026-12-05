@@ -439,6 +439,8 @@
   const hintsStatusEl = document.getElementById('hintsStatus');
   const clarificationStatusEl = document.getElementById('clarificationStatus');
   const runStateStatusEl = document.getElementById('runStateStatus');
+  const tutorEngineCellEl = document.getElementById('tutorEngineCell');
+  const tutorEngineStatusEl = document.getElementById('tutorEngineStatus');
   const themeBtnEls = Array.from(document.querySelectorAll('.theme-btn'));
   const langBtnEls = Array.from(document.querySelectorAll('.lang-btn'));
 
@@ -506,10 +508,10 @@
     const maxIdx = arr.length - 1;
 
     problemKickerEl.textContent = activeProblem.isCustom
-      ? 'Practice Array · Custom'
-      : 'Practice Array · Default';
+      ? 'Practice Problem · Custom'
+      : 'Practice Problem · Default';
     targetBadgeEl.textContent = String(target);
-    arrayCaptionEl.textContent = `0-based indices 0–${maxIdx}`;
+    arrayCaptionEl.textContent = `Sorted Array (0-based indices 0–${maxIdx})`;
 
     taskPromptEl.textContent = `Explain how Binary Search locates ${target}: include initial low and high (0 and ${maxIdx}), each mid index and value, every low/high update, the final outcome, and the number of middle elements inspected.`;
     learnerInputEl.placeholder = `Trace how Binary Search locates ${target} (initial low/high, each mid index & value, updates, final outcome, middle elements inspected)...`;
@@ -675,6 +677,22 @@
     entry.appendChild(body);
     chatLogEl.appendChild(entry);
     chatLogEl.scrollTop = chatLogEl.scrollHeight;
+  }
+
+  function updateTutorEngineStatus(provider) {
+    if (!provider) {
+      tutorEngineCellEl.classList.add('hidden');
+      tutorEngineStatusEl.textContent = '';
+      return;
+    }
+    if (provider === 'gemini') {
+      tutorEngineStatusEl.textContent = 'Gemini Tutor';
+    } else if (provider === 'fallback') {
+      tutorEngineStatusEl.textContent = 'Fallback';
+    } else {
+      tutorEngineStatusEl.textContent = 'Rule Guard';
+    }
+    tutorEngineCellEl.classList.remove('hidden');
   }
 
   function updateTurnSegments() {
@@ -941,6 +959,10 @@
         runState = data.state;
       }
 
+      if (data.provider) {
+        updateTutorEngineStatus(data.provider);
+      }
+
       if (runState.ended) {
         renderSummary(data.summary || runState.summary, data.workedSolution);
         updateVisualTraceUI();
@@ -988,6 +1010,7 @@
     chatLogEl.innerHTML = '';
     learnerInputEl.value = '';
     renderSummary(null, null);
+    updateTutorEngineStatus(null);
     appendLogEntry('tutor', buildWelcomePrompt(activeProblem), null);
     updateVisualTraceUI();
     updateScratchpadUI();
