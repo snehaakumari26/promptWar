@@ -1774,8 +1774,7 @@ code {
 
 .footer-credit {
   display: flex;
-  flex-direction: column;
-  gap: 2px;
+  align-items: center;
   min-width: 0;
 }
 
@@ -1784,12 +1783,6 @@ code {
   font-size: 0.85rem;
   font-weight: 700;
   color: var(--pine);
-}
-
-.footer-subnote {
-  margin: 0;
-  font-size: 0.76rem;
-  color: var(--ink-muted);
 }
 
 .footer-quick-ref {
