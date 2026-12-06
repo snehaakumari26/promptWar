@@ -1037,3 +1037,82 @@ test('Absent target explicitly returns -1 (never last mid index) and minimum-ele
   assert.match(html, /Absent Target \(-1\)/);
   assert.match(html, /Minimum Element/);
 });
+
+test('Code Workbench rejects gibberish and non-code input cleanly across en, hinglish, and hi without saying on the right track', async () => {
+  assert.equal(tutorHandler.isNonCodeOrGibberish('hvjmnb'), true);
+  assert.equal(tutorHandler.isNonCodeOrGibberish('random words with no code'), true);
+  assert.equal(tutorHandler.isNonCodeOrGibberish('hvjmnb()'), true);
+  assert.equal(tutorHandler.isNonCodeOrGibberish('def bs(arr, target): return -1'), false);
+  assert.equal(tutorHandler.isNonCodeOrGibberish('low = 0\nhigh = len(arr) - 1'), false);
+
+  const fallbackHandler = tutorHandler.createTutorHandler({ apiKey: '' });
+
+  // English gibberish ('hvjmnb'): does not consume hints, redirects to write actual code with low/mid/high
+  const enGibberishRes = await invokeMockApi(fallbackHandler, {
+    body: {
+      message: '',
+      code: 'hvjmnb',
+      codeLanguage: 'python',
+      language: 'en',
+      state: createInitialState(),
+      history: [],
+    },
+  });
+  assert.equal(enGibberishRes.statusCode, 200);
+  assert.equal(enGibberishRes.body.action, 'redirect');
+  assert.equal(enGibberishRes.body.state.turnCount, 1);
+  assert.equal(enGibberishRes.body.state.hintsUsed, 0);
+  assert.doesNotMatch(enGibberishRes.body.tutorMessage, /right track/i);
+  assert.match(enGibberishRes.body.tutorMessage, /does not look like valid Binary Search code/i);
+  assert.match(enGibberishRes.body.tutorMessage, /low, mid, high/i);
+
+  // Hinglish gibberish
+  const hinglishGibberishRes = await invokeMockApi(fallbackHandler, {
+    body: {
+      message: '',
+      code: 'asdf qwer zxcv',
+      codeLanguage: 'java',
+      language: 'hinglish',
+      state: createInitialState(),
+      history: [],
+    },
+  });
+  assert.equal(hinglishGibberishRes.statusCode, 200);
+  assert.equal(hinglishGibberishRes.body.action, 'redirect');
+  assert.equal(hinglishGibberishRes.body.state.hintsUsed, 0);
+  assert.doesNotMatch(hinglishGibberishRes.body.tutorMessage, /sahi direction/i);
+  assert.match(hinglishGibberishRes.body.tutorMessage, /valid Binary Search code nahi lag raha/i);
+
+  // Hindi gibberish
+  const hiGibberishRes = await invokeMockApi(fallbackHandler, {
+    body: {
+      message: '',
+      code: 'hvjmnb',
+      codeLanguage: 'cpp',
+      language: 'hi',
+      state: createInitialState(),
+      history: [],
+    },
+  });
+  assert.equal(hiGibberishRes.statusCode, 200);
+  assert.equal(hiGibberishRes.body.action, 'redirect');
+  assert.equal(hiGibberishRes.body.state.hintsUsed, 0);
+  assert.doesNotMatch(hiGibberishRes.body.tutorMessage, /सही दिशा/i);
+  assert.match(hiGibberishRes.body.tutorMessage, /मान्य Binary Search कोड जैसा नहीं/i);
+
+  // Non-Binary Search code snippet (e.g., print("hello")) does not falsely say "on the right track"
+  const nonBsCodeRes = await invokeMockApi(fallbackHandler, {
+    body: {
+      message: '',
+      code: 'print("hello world")',
+      codeLanguage: 'python',
+      language: 'en',
+      state: createInitialState(),
+      history: [],
+    },
+  });
+  assert.equal(nonBsCodeRes.statusCode, 200);
+  assert.equal(nonBsCodeRes.body.action, 'hint_1');
+  assert.doesNotMatch(nonBsCodeRes.body.tutorMessage, /right track/i);
+  assert.match(nonBsCodeRes.body.tutorMessage, /does not implement Binary Search/i);
+});
