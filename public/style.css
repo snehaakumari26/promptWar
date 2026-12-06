@@ -490,6 +490,28 @@ code {
   gap: 8px;
 }
 
+.visit-counter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.visit-chip {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+  background: var(--panel);
+  border: 1px solid var(--border-subtle);
+  border-radius: 7px;
+  padding: 4px 9px;
+}
+
+.visit-chip strong {
+  color: var(--ink);
+}
+
 .module-wide {
   grid-column: 1 / -1;
 }

@@ -1116,3 +1116,58 @@ test('Code Workbench rejects gibberish and non-code input cleanly across en, hin
   assert.doesNotMatch(nonBsCodeRes.body.tutorMessage, /right track/i);
   assert.match(nonBsCodeRes.body.tutorMessage, /does not implement Binary Search/i);
 });
+
+test('Visit counter: anonymous local/session tracking, offline network fallback, and Dashboard-only placement', async () => {
+  const { recordVisit } = require('../public/app.js');
+
+  function makeMemoryStorage() {
+    const map = new Map();
+    return {
+      getItem: (k) => (map.has(k) ? map.get(k) : null),
+      setItem: (k, v) => map.set(k, String(v)),
+    };
+  }
+
+  const localStore = makeMemoryStorage();
+  const sessionStore = makeMemoryStorage();
+
+  // First & second anonymous local visits increment cleanly without network calls
+  const v1 = await recordVisit({ storage: localStore, session: sessionStore });
+  assert.deepEqual(v1, { totalVisits: 1, sessionVisits: 1, source: 'local' });
+
+  const v2 = await recordVisit({ storage: localStore, session: sessionStore });
+  assert.deepEqual(v2, { totalVisits: 2, sessionVisits: 2, source: 'local' });
+
+  // Blocked / offline remote fetch falls back cleanly to local counts without throwing
+  const vOffline = await recordVisit({
+    storage: localStore,
+    session: sessionStore,
+    endpoint: 'https://blocked.invalid/visits',
+    fetchImpl: async () => {
+      throw new Error('Network blocked');
+    },
+  });
+  assert.deepEqual(vOffline, { totalVisits: 3, sessionVisits: 3, source: 'local' });
+
+  // Restricted storage (throwing getItem/setItem) still returns safe count 1
+  const brokenStorage = {
+    getItem() {
+      throw new Error('SecurityError');
+    },
+    setItem() {
+      throw new Error('QuotaExceededError');
+    },
+  };
+  const vSafe = await recordVisit({ storage: brokenStorage, session: brokenStorage });
+  assert.deepEqual(vSafe, { totalVisits: 1, sessionVisits: 1, source: 'local' });
+
+  // UI renders visit counters cleanly inside Dashboard only (not in footer)
+  const html = fs.readFileSync(path.join(__dirname, '..', 'public', 'index.html'), 'utf8');
+  const dashMatch = html.match(/<section id="dashboardView"[\s\S]*?<\/section>/i);
+  assert.ok(dashMatch, 'Expected dashboardView section');
+  assert.match(dashMatch[0], /id="totalVisitCount"/);
+  assert.match(dashMatch[0], /id="sessionVisitCount"/);
+  const footerMatch = html.match(/<footer[\s\S]*?<\/footer>/i);
+  assert.ok(footerMatch, 'Expected footer element');
+  assert.doesNotMatch(footerMatch[0], /totalVisitCount|sessionVisitCount/);
+});

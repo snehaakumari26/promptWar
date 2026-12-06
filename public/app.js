@@ -7,8 +7,69 @@
   const MAX_ARRAY_LENGTH = 100;
   const SUPPORTED_THEMES = ['light', 'dark', 'read'];
   const THEME_STORAGE_KEY = 'binarylab-theme';
+  const VISIT_COUNT_STORAGE_KEY = 'binarylab-visit-count';
+  const SESSION_VISIT_STORAGE_KEY = 'binarylab-session-visits';
   const FEEDBACK_EMAIL = 'snehaakumari26@gmail.com';
   const FEEDBACK_SUBJECT = 'BinaryLab Feedback';
+
+  function safeParsePositiveInt(raw) {
+    const num = Number.parseInt(String(raw || ''), 10);
+    return Number.isFinite(num) && num > 0 ? num : 0;
+  }
+
+  function readStorageCount(storage, key) {
+    if (!storage || typeof storage.getItem !== 'function') return 0;
+    try {
+      return safeParsePositiveInt(storage.getItem(key));
+    } catch {
+      return 0;
+    }
+  }
+
+  function writeStorageCount(storage, key, value) {
+    if (!storage || typeof storage.setItem !== 'function') return;
+    try {
+      storage.setItem(key, String(value));
+    } catch {
+      // Ignore storage quota or private-mode restrictions
+    }
+  }
+
+  /**
+   * Records an anonymous aggregate visit using local storage/session storage,
+   * with optional remote endpoint fallback that fails silently when offline/blocked.
+   */
+  async function recordVisit({ storage = null, session = null, endpoint = null, fetchImpl = null } = {}) {
+    const localTotal = readStorageCount(storage, VISIT_COUNT_STORAGE_KEY) + 1;
+    const localSession = readStorageCount(session, SESSION_VISIT_STORAGE_KEY) + 1;
+    writeStorageCount(storage, VISIT_COUNT_STORAGE_KEY, localTotal);
+    writeStorageCount(session, SESSION_VISIT_STORAGE_KEY, localSession);
+
+    if (endpoint && typeof fetchImpl === 'function') {
+      try {
+        const res = await fetchImpl(endpoint, { method: 'POST' });
+        if (res && res.ok) {
+          const payload = await res.json();
+          const remoteCount = safeParsePositiveInt(payload && (payload.totalVisits ?? payload.count ?? payload.value));
+          if (remoteCount > 0) {
+            return {
+              totalVisits: Math.max(remoteCount, localTotal),
+              sessionVisits: localSession,
+              source: 'remote',
+            };
+          }
+        }
+      } catch {
+        // Offline or blocked network requests fall back cleanly to local counts
+      }
+    }
+
+    return {
+      totalVisits: localTotal,
+      sessionVisits: localSession,
+      source: 'local',
+    };
+  }
 
   function buildFeedbackMailto({ name = '', message = '' } = {}) {
     const cleanName = String(name || '').trim();
@@ -135,6 +196,7 @@
       encodeSharePayload,
       decodeSharePayload,
       normalizeTheme,
+      recordVisit,
     };
   }
 
@@ -459,6 +521,8 @@
     feedback: document.getElementById('feedbackView'),
   };
   const dashRunSummaryEl = document.getElementById('dashRunSummary');
+  const totalVisitCountEl = document.getElementById('totalVisitCount');
+  const sessionVisitCountEl = document.getElementById('sessionVisitCount');
   const visualizerNoticeEl = document.getElementById('visualizerNotice');
 
   const chatLogEl = document.getElementById('chatLog');
@@ -1508,6 +1572,43 @@
       }
     });
   }
+
+  async function initVisitCounter() {
+    let localStorageRef = null;
+    let sessionStorageRef = null;
+    try {
+      localStorageRef = window.localStorage;
+    } catch {
+      localStorageRef = null;
+    }
+    try {
+      sessionStorageRef = window.sessionStorage;
+    } catch {
+      sessionStorageRef = null;
+    }
+
+    const endpoint =
+      typeof window.__BINARYLAB_VISIT_ENDPOINT__ === 'string' && window.__BINARYLAB_VISIT_ENDPOINT__.trim()
+        ? window.__BINARYLAB_VISIT_ENDPOINT__.trim()
+        : null;
+    const fetchRef = endpoint && typeof window.fetch === 'function' ? window.fetch.bind(window) : null;
+
+    const counts = await recordVisit({
+      storage: localStorageRef,
+      session: sessionStorageRef,
+      endpoint,
+      fetchImpl: fetchRef,
+    });
+
+    if (totalVisitCountEl) {
+      totalVisitCountEl.textContent = String(counts.totalVisits);
+    }
+    if (sessionVisitCountEl) {
+      sessionVisitCountEl.textContent = String(counts.sessionVisits);
+    }
+  }
+
+  initVisitCounter();
 
   const initialShared = decodeSharePayload(window.location.hash || window.location.search);
   if (initialShared) {
