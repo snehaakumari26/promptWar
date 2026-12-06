@@ -474,6 +474,27 @@ code {
   gap: 8px;
 }
 
+.module-wide {
+  grid-column: 1 / -1;
+}
+
+.module-example {
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  background: var(--panel);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 0.77rem;
+  line-height: 1.48;
+  white-space: pre-wrap;
+  overflow-x: auto;
+  overflow-wrap: anywhere;
+  min-width: 0;
+  max-width: 100%;
+}
+
 .feedback-page-panel {
   max-width: 760px;
   margin: 8px auto;
@@ -1814,10 +1835,6 @@ code {
   color: var(--ink);
 }
 
-.footer-feedback-link {
-  flex-shrink: 0;
-}
-
 /* Buttons */
 .btn {
   appearance: none;
@@ -1910,6 +1927,10 @@ code {
 
   .modules-grid {
     grid-template-columns: 1fr;
+  }
+
+  .module-wide {
+    grid-column: auto;
   }
 }
 

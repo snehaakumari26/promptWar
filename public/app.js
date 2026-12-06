@@ -1409,6 +1409,8 @@
       const rawTgt = btn.dataset.presetTarget || '';
       const presetQuestion = btn.dataset.presetQuestion || '';
       const presetNote = btn.dataset.presetNote || '';
+      const presetLang = btn.dataset.presetLang || '';
+      const presetCodeLang = btn.dataset.presetCodeLang || '';
 
       const parsed = parseCustomProblemInputs(rawArr, rawTgt);
       if (customArrayInputEl) {
@@ -1421,11 +1423,22 @@
         customQuestionInputEl.value = presetQuestion;
       }
 
+      if (presetLang === 'en' || presetLang === 'hinglish' || presetLang === 'hi') {
+        selectedLanguage = presetLang;
+        updateLanguageUI();
+      }
+
       activeProblem = {
         array: parsed.array,
         target: parsed.target,
         isCustom: parsed.isCustom,
       };
+
+      if (presetCodeLang && codeLanguageSelectEl && codeEditorEl) {
+        codeLanguageSelectEl.value = presetCodeLang;
+        codeEditorEl.value = buildStarterTemplate(codeLanguageSelectEl.value, activeProblem);
+      }
+
       const noticeText = presetNote || parsed.reason;
       const isWarn = parsed.usedFallback || parsed.wasUnsorted;
       showCustomFeedback(noticeText, isWarn);

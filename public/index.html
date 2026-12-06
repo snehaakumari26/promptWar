@@ -130,47 +130,97 @@
 
         <div class="modules-grid">
           <article class="study-card">
-            <span class="eyebrow">Module 01</span>
-            <h3>Sorted Precondition &amp; Minimum Element</h3>
+            <span class="eyebrow">Module 01 · Bounds &amp; Halving</span>
+            <h3>Midpoint Halving &amp; Target Trace</h3>
             <p class="study-copy">
-              Binary Search requires a sorted array. Bounds start at <code>low = 0</code> (where the minimum element sits in ascending order) and <code>high = n - 1</code>.
+              Binary Search works on sorted arrays using 0-based bounds <code>low = 0</code> and <code>high = n - 1</code>. At each step compute integer <code>mid = Math.floor((low + high) / 2)</code>; if <code>target &gt; array[mid]</code> set <code>low = mid + 1</code>, and if <code>target &lt; array[mid]</code> set <code>high = mid - 1</code>.
             </p>
-            <button type="button" class="btn btn-ghost btn-sm preset-load-btn" data-preset-array="3, 8, 12, 17, 23, 31, 38, 42, 56" data-preset-target="3" data-preset-question="How does Binary Search find the minimum element in a sorted array?" data-preset-note="Loaded Module 01: finding minimum element (3) in a sorted array.">
-              Load Minimum Element Example
-            </button>
+            <pre class="module-example">Array: [3, 8, 12, 17, 23, 31, 38, 42, 56] | Target: 31
+Iter 1: low=0, high=8 -> mid=4 (23) -> 31 &gt; 23, set low=5
+Iter 2: low=5, high=8 -> mid=6 (38) -> 31 &lt; 38, set high=5
+Iter 3: low=5, high=5 -> mid=5 (31) -> Found at index 5 (3 checks)</pre>
+            <div class="study-actions">
+              <button type="button" class="btn btn-ghost btn-sm preset-load-btn" data-preset-array="3, 8, 12, 17, 23, 31, 38, 42, 56" data-preset-target="31" data-preset-note="Loaded Module 01: classic midpoint trace for target 31.">
+                Load Target 31 Example
+              </button>
+            </div>
           </article>
 
           <article class="study-card">
-            <span class="eyebrow">Module 02</span>
-            <h3>Midpoint &amp; Overflow-Safe Arithmetic</h3>
+            <span class="eyebrow">Module 02 · Precondition &amp; Minimum</span>
+            <h3>Unsorted Auto-Sort &amp; Minimum Element</h3>
             <p class="study-copy">
-              Compute an integer middle index via <code>Math.floor((low + high) / 2)</code> or <code>low + Math.floor((high - low) / 2)</code>. In Python, always use <code>// 2</code> instead of float <code>/ 2</code>.
+              Binary Search requires a sorted ascending array (up to 100 numbers supported). If you enter an unsorted list, BinaryLab displays a gentle reminder and auto-sorts it. In ascending order, the minimum element sits at <code>low = 0</code>.
             </p>
-            <button type="button" class="btn btn-ghost btn-sm preset-load-btn" data-preset-array="5, 12, 19, 24, 33, 41, 58, 72" data-preset-target="33" data-preset-note="Loaded Module 02: even-length midpoint trace for target 33.">
-              Trace Even-Length Array
-            </button>
+            <pre class="module-example">Unsorted input: [42, 8, 56, 3, 31] -> Auto-sorted: [3, 8, 31, 42, 56]
+Minimum element: Target 3 in [3, 8, 12, 17, 23, 31, 38, 42, 56] -> index 0</pre>
+            <div class="study-actions">
+              <button type="button" class="btn btn-ghost btn-sm preset-load-btn" data-preset-array="42, 8, 56, 3, 31, 17, 23, 38, 12" data-preset-target="31">
+                Load Unsorted Auto-Sort
+              </button>
+              <button type="button" class="btn btn-ghost btn-sm preset-load-btn" data-preset-array="3, 8, 12, 17, 23, 31, 38, 42, 56" data-preset-target="3" data-preset-question="How does Binary Search find the minimum element in a sorted array?" data-preset-note="Loaded Module 02: minimum element (3 at index 0) with coach question.">
+                Load Minimum Element
+              </button>
+            </div>
           </article>
 
           <article class="study-card">
-            <span class="eyebrow">Module 03</span>
+            <span class="eyebrow">Module 03 · Termination</span>
             <h3>Absent Target &amp; Returning -1</h3>
             <p class="study-copy">
-              Each <code>mid</code> inspected is only a probe. When no match occurs and <code>low &gt; high</code>, the search stops and returns <code>-1</code>—never the last <code>mid</code> index.
+              Each <code>mid</code> index inspected is only an intermediate probe. When no element matches and <code>low &gt; high</code>, the loop terminates and Binary Search returns <code>-1</code>—never the last <code>mid</code> index inspected.
             </p>
-            <button type="button" class="btn btn-ghost btn-sm preset-load-btn" data-preset-array="10, 20, 30, 40, 50, 60" data-preset-target="35" data-preset-note="Loaded Module 03: absent target 35 -> returns -1 after low > high.">
-              Trace Absent Target (-1)
-            </button>
+            <pre class="module-example">Array: [3, 8, 12, 17, 23, 31, 38, 42, 56] | Target: 25
+Probes: mid=4 (23) -> mid=6 (38) -> mid=5 (31)
+Loop ends: low=5 &gt; high=4 -> Return -1 (not index 5!)</pre>
+            <div class="study-actions">
+              <button type="button" class="btn btn-ghost btn-sm preset-load-btn" data-preset-array="3, 8, 12, 17, 23, 31, 38, 42, 56" data-preset-target="25" data-preset-note="Loaded Module 03: absent target 25 -> returns -1 after low > high.">
+                Load Absent Target (-1)
+              </button>
+            </div>
           </article>
 
           <article class="study-card">
-            <span class="eyebrow">Module 04</span>
-            <h3>First Occurrence &amp; Code Variants</h3>
+            <span class="eyebrow">Module 04 · Socratic Rules &amp; Languages</span>
+            <h3>3-Turn Coaching, Labels &amp; Multilingual Support</h3>
             <p class="study-copy">
-              When duplicates exist, save <code>mid</code> as a candidate answer on match and keep searching left (<code>high = mid - 1</code>). Use the Code Workbench custom question field to ask any Binary Search question.
+              Logic Coach enforces a strict 3-turn flow (at most 1 Turn-1 neutral clarification, up to 2 progressive hints, and worked solution reveal on Turn 3 or Show Solution) in <code>English</code>, <code>Hinglish</code>, or <code>Hindi</code> with exact labels: <code>Demonstrated Understanding</code>, <code>Developing</code>, and <code>Getting Started</code>.
             </p>
-            <button type="button" class="btn btn-ghost btn-sm preset-load-btn" data-preset-array="2, 4, 4, 4, 9, 13, 18" data-preset-target="4" data-preset-question="How do I modify Binary Search for the first occurrence with duplicates?" data-preset-note="Loaded Module 04: duplicate array with first-occurrence question.">
-              Load Duplicate Example
-            </button>
+            <pre class="module-example">Turn 1 vague: "Split in half" -> Neutral clarification (no clues)
+Partial trace -> Hint 1 -> Hint 2 -> Solved: "Developing"
+Hinglish: "Pehle low=0 aur high=8 se mid nikalo" | Hindi: "पहले low=0..."</pre>
+            <div class="study-actions">
+              <button type="button" class="btn btn-ghost btn-sm preset-load-btn" data-preset-array="3, 8, 12, 17, 23, 31, 38, 42, 56" data-preset-target="31" data-preset-lang="en" data-preset-note="Loaded Practice in English with default array.">
+                Practice in English
+              </button>
+              <button type="button" class="btn btn-ghost btn-sm preset-load-btn" data-preset-array="3, 8, 12, 17, 23, 31, 38, 42, 56" data-preset-target="31" data-preset-lang="hinglish" data-preset-note="Practice switched to Hinglish coach mode.">
+                Try Hinglish
+              </button>
+              <button type="button" class="btn btn-ghost btn-sm preset-load-btn" data-preset-array="3, 8, 12, 17, 23, 31, 38, 42, 56" data-preset-target="31" data-preset-lang="hi" data-preset-note="Practice switched to Hindi (Devanagari) coach mode.">
+                Try Hindi
+              </button>
+            </div>
+          </article>
+
+          <article class="study-card module-wide">
+            <span class="eyebrow">Module 05 · Code Workbench</span>
+            <h3>Python, Java, C &amp; C++ Code Guidance &amp; Variants</h3>
+            <p class="study-copy">
+              Write or insert starter Binary Search code in <code>Python</code>, <code>Java</code>, <code>C</code>, or <code>C++</code> and ask optional questions (like first occurrence with duplicates or overflow-safe midpoint). Logic Coach checks bounds, integer division (<code>// 2</code> in Python, <code>low + (high - low) / 2</code> in Java/C/C++), <code>±1</code> updates, <code>low &lt;= high</code>, and <code>-1</code> return.
+            </p>
+            <pre class="module-example">Python: mid = (low + high) // 2   # integer floor division (never / 2)
+Java/C/C++: int mid = low + (high - low) / 2;   // avoids integer overflow</pre>
+            <div class="study-actions">
+              <button type="button" class="btn btn-ghost btn-sm preset-load-btn" data-preset-array="3, 8, 12, 17, 23, 31, 38, 42, 56" data-preset-target="31" data-preset-code-lang="python" data-preset-note="Loaded Python starter template in Code Workbench.">
+                Open Python Starter
+              </button>
+              <button type="button" class="btn btn-ghost btn-sm preset-load-btn" data-preset-array="3, 8, 12, 17, 23, 31, 38, 42, 56" data-preset-target="31" data-preset-code-lang="java" data-preset-note="Loaded Java starter template in Code Workbench.">
+                Open Java Starter
+              </button>
+              <button type="button" class="btn btn-ghost btn-sm preset-load-btn" data-preset-array="2, 4, 4, 4, 9, 13, 18" data-preset-target="4" data-preset-code-lang="cpp" data-preset-question="How do I modify Binary Search for the first occurrence with duplicates?" data-preset-note="Loaded C++ duplicate example with first-occurrence question.">
+                Open C++ Duplicate Variant
+              </button>
+            </div>
           </article>
         </div>
       </div>
@@ -529,7 +579,7 @@
     </main>
 
     <!-- Slim Bottom Footer Bar -->
-    <footer class="site-footer" aria-label="Credits, Quick Reference, and Feedback Link">
+    <footer class="site-footer" aria-label="Credits and Quick Reference">
       <div class="footer-credit">
         <p class="footer-thanks">Thank you for using BinaryLab — by Sneha</p>
         <p class="footer-subnote">Built for deliberate, step-by-step algorithmic thinking.</p>
@@ -552,12 +602,6 @@
           <span><strong>Low &gt; High?</strong> Return -1</span>
         </div>
       </section>
-
-      <div class="footer-feedback-link">
-        <button type="button" class="btn btn-ghost btn-sm" data-switch-view="feedback">
-          Send Feedback &rarr;
-        </button>
-      </div>
     </footer>
   </div>
 

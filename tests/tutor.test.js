@@ -1019,10 +1019,20 @@ test('Absent target explicitly returns -1 (never last mid index) and minimum-ele
   assert.equal(minQuestionRes.body.action, 'hint_1');
   assert.match(minQuestionRes.body.tutorMessage, /minimum|leftmost|low = 0|array\[mid\]/i);
 
-  // 4. Dedicated Feedback tab, [mid] header mark, and preset buttons exist in UI
+  // 4. Dedicated Feedback tab (and none inside footer), concrete Modules examples, [mid] header mark, and preset buttons
   const html = fs.readFileSync(path.join(__dirname, '..', 'public', 'index.html'), 'utf8');
   assert.match(html, /data-view="feedback"[^>]*>Feedback</);
   assert.match(html, /id="feedbackView"/);
+  assert.match(html, /snehaakumari26@gmail\.com/);
+  const footerMatch = html.match(/<footer[\s\S]*?<\/footer>/i);
+  assert.ok(footerMatch, 'Expected a footer element');
+  assert.doesNotMatch(footerMatch[0], /feedbackForm|sendFeedbackBtn|data-switch-view="feedback"|Send Feedback/i);
+  const modulesMatch = html.match(/<section id="modulesView"[\s\S]*?<\/section>/i);
+  assert.ok(modulesMatch, 'Expected modulesView section');
+  assert.match(modulesMatch[0], /\[3, 8, 12, 17, 23, 31, 38, 42, 56\]/);
+  assert.match(modulesMatch[0], /Demonstrated Understanding/);
+  assert.match(modulesMatch[0], /Hinglish/);
+  assert.match(modulesMatch[0], /Python/);
   assert.match(html, /\[mid\]/);
   assert.match(html, /Absent Target \(-1\)/);
   assert.match(html, /Minimum Element/);
