@@ -15,25 +15,27 @@
 <body>
   <div class="lab-shell">
     <header class="topbar">
-      <div class="topbar-brand">
-        <div class="brand-mark" aria-hidden="true">
-          <span>[mid]</span>
-        </div>
-        <div class="brand-copy">
-          <div class="brand-title-row">
-            <h1>BinaryLab</h1>
-            <span class="brand-tag">Teach, Don't Tell</span>
+      <div class="topbar-primary">
+        <div class="topbar-brand">
+          <div class="brand-mark" aria-hidden="true">
+            <span>[mid]</span>
           </div>
-          <p class="subtitle">The Socratic Binary Search Lab</p>
+          <div class="brand-copy">
+            <div class="brand-title-row">
+              <h1>BinaryLab</h1>
+              <span class="brand-tag">Teach, Don't Tell</span>
+            </div>
+            <p class="subtitle">The Socratic Binary Search Lab</p>
+          </div>
         </div>
-      </div>
 
-      <nav class="view-nav" aria-label="Workspace views">
-        <button type="button" class="nav-tab" data-view="dashboard" aria-pressed="false">Dashboard</button>
-        <button type="button" class="nav-tab" data-view="modules" aria-pressed="false">Modules</button>
-        <button type="button" class="nav-tab is-active" data-view="practice" aria-pressed="true">Practice</button>
-        <button type="button" class="nav-tab" data-view="feedback" aria-pressed="false">Feedback</button>
-      </nav>
+        <nav class="view-nav" aria-label="Workspace views">
+          <button type="button" class="nav-tab" data-view="dashboard" aria-pressed="false">Dashboard</button>
+          <button type="button" class="nav-tab" data-view="modules" aria-pressed="false">Modules</button>
+          <button type="button" class="nav-tab is-active" data-view="practice" aria-pressed="true">Practice</button>
+          <button type="button" class="nav-tab" data-view="feedback" aria-pressed="false">Feedback</button>
+        </nav>
+      </div>
 
       <div class="topbar-controls">
         <div class="control-cluster">
@@ -45,10 +47,13 @@
           </div>
         </div>
 
-        <div class="theme-switcher" role="group" aria-label="Color theme">
-          <button type="button" class="theme-btn is-active" data-theme-choice="light" aria-pressed="true">Light</button>
-          <button type="button" class="theme-btn" data-theme-choice="dark" aria-pressed="false">Dark</button>
-          <button type="button" class="theme-btn" data-theme-choice="read" aria-pressed="false">Read</button>
+        <div class="control-cluster">
+          <span class="control-label">Theme</span>
+          <div class="theme-switcher" role="group" aria-label="Color theme">
+            <button type="button" class="theme-btn is-active" data-theme-choice="light" aria-pressed="true">Light</button>
+            <button type="button" class="theme-btn" data-theme-choice="dark" aria-pressed="false">Dark</button>
+            <button type="button" class="theme-btn" data-theme-choice="read" aria-pressed="false">Read</button>
+          </div>
         </div>
       </div>
     </header>
