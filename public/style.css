@@ -308,6 +308,26 @@ code {
   max-width: 100%;
 }
 
+.control-label {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+
+.topbar-controls-group {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  margin-left: auto;
+  min-width: 0;
+  max-width: 100%;
+}
+
 .theme-switcher,
 .lang-switcher {
   display: inline-flex;
@@ -1754,37 +1774,34 @@ code {
 /* Slim Bottom Footer Bar */
 .site-footer {
   margin-top: 30px;
-  padding: 18px 26px;
+  padding: 16px 24px;
   background: var(--panel);
   border: 1px solid var(--border);
   border-radius: var(--radius);
   box-shadow: var(--shadow-panel);
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 16px 24px;
+  justify-content: center;
+  text-align: center;
   min-width: 0;
   max-width: 100%;
 }
 
-.footer-credit {
-  display: flex;
-  align-items: center;
-  min-width: 0;
-}
-
 .footer-thanks {
   margin: 0;
-  font-size: 0.85rem;
+  font-size: 0.86rem;
   font-weight: 700;
   color: var(--pine);
 }
 
-.footer-quick-ref {
+.concept-rules-box {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 7px;
+  padding: 10px 11px;
+  background: var(--recessed);
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
   min-width: 0;
   max-width: 100%;
 }
@@ -1799,7 +1816,7 @@ code {
   font-family: var(--font-mono);
   font-size: 0.7rem;
   color: var(--ink-muted);
-  background: var(--recessed);
+  background: var(--panel);
   border: 1px solid var(--border-subtle);
   border-radius: 6px;
   padding: 2px 8px;
@@ -1816,7 +1833,7 @@ code {
   gap: 4px 8px;
   font-family: var(--font-mono);
   font-size: 0.72rem;
-  line-height: 1.4;
+  line-height: 1.45;
   color: var(--ink-muted);
 }
 

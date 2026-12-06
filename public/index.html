@@ -38,16 +38,20 @@
       </div>
 
       <div class="topbar-controls">
-        <div class="lang-switcher" role="group" aria-label="Logic Coach Language">
-          <button type="button" class="lang-btn is-active" data-lang="en" aria-pressed="true">English</button>
-          <button type="button" class="lang-btn" data-lang="hinglish" aria-pressed="false">Hinglish</button>
-          <button type="button" class="lang-btn" data-lang="hi" aria-pressed="false">Hindi</button>
-        </div>
+        <span class="control-label">Logic Coach Language</span>
 
-        <div class="theme-switcher" role="group" aria-label="Color theme">
-          <button type="button" class="theme-btn is-active" data-theme-choice="light" aria-pressed="true">Light</button>
-          <button type="button" class="theme-btn" data-theme-choice="dark" aria-pressed="false">Dark</button>
-          <button type="button" class="theme-btn" data-theme-choice="read" aria-pressed="false">Read</button>
+        <div class="topbar-controls-group">
+          <div class="lang-switcher" role="group" aria-label="Logic Coach Language">
+            <button type="button" class="lang-btn is-active" data-lang="en" aria-pressed="true">English</button>
+            <button type="button" class="lang-btn" data-lang="hinglish" aria-pressed="false">Hinglish</button>
+            <button type="button" class="lang-btn" data-lang="hi" aria-pressed="false">Hindi</button>
+          </div>
+
+          <div class="theme-switcher" role="group" aria-label="Color theme">
+            <button type="button" class="theme-btn is-active" data-theme-choice="light" aria-pressed="true">Light</button>
+            <button type="button" class="theme-btn" data-theme-choice="dark" aria-pressed="false">Dark</button>
+            <button type="button" class="theme-btn" data-theme-choice="read" aria-pressed="false">Read</button>
+          </div>
         </div>
       </div>
     </header>
@@ -507,6 +511,23 @@ Java/C/C++: int mid = low + (high - low) / 2;   // avoids integer overflow</pre>
         <details class="accordion">
           <summary>Learning Notes (Concept Card Reference)</summary>
           <div class="accordion-body notes-list">
+            <div class="concept-rules-box" aria-label="Binary Search Quick Reference">
+              <div class="quick-ref-badges">
+                <span class="ref-chip">Array: <strong id="refArraySize">9 items</strong></span>
+                <span class="ref-chip">Max checks: <strong id="refMaxChecks">4</strong></span>
+                <span class="ref-chip">Time: <strong>O(log n)</strong></span>
+                <span class="ref-chip">Space: <strong>O(1)</strong></span>
+              </div>
+              <div class="quick-ref-rules">
+                <span><strong>Target == Mid?</strong> Return Mid</span>
+                <span aria-hidden="true">|</span>
+                <span><strong>Target &lt; Mid?</strong> High = Mid - 1</span>
+                <span aria-hidden="true">|</span>
+                <span><strong>Target &gt; Mid?</strong> Low = Mid + 1</span>
+                <span aria-hidden="true">|</span>
+                <span><strong>Low &gt; High?</strong> Return -1</span>
+              </div>
+            </div>
             <div class="note-item">
               <strong>Prerequisite &amp; Minimum Element</strong>
               <p>Binary Search requires a sorted array (indices <code>0</code> to <code>array.length - 1</code>). In an ascending array, the minimum value is at index <code>0</code>.</p>
@@ -578,28 +599,8 @@ Java/C/C++: int mid = low + (high - low) / 2;   // avoids integer overflow</pre>
     </main>
 
     <!-- Slim Bottom Footer Bar -->
-    <footer class="site-footer" aria-label="Credits and Quick Reference">
-      <div class="footer-credit">
-        <p class="footer-thanks">Thank you for using BinaryLab — by Sneha</p>
-      </div>
-
-      <section class="footer-quick-ref" aria-label="Binary Search Quick Reference">
-        <div class="quick-ref-badges">
-          <span class="ref-chip">Array: <strong id="refArraySize">9 items</strong></span>
-          <span class="ref-chip">Max checks: <strong id="refMaxChecks">4</strong></span>
-          <span class="ref-chip">Time: <strong>O(log n)</strong></span>
-          <span class="ref-chip">Space: <strong>O(1)</strong></span>
-        </div>
-        <div class="quick-ref-rules">
-          <span><strong>Target == Mid?</strong> Return Mid</span>
-          <span aria-hidden="true">|</span>
-          <span><strong>Target &lt; Mid?</strong> High = Mid - 1</span>
-          <span aria-hidden="true">|</span>
-          <span><strong>Target &gt; Mid?</strong> Low = Mid + 1</span>
-          <span aria-hidden="true">|</span>
-          <span><strong>Low &gt; High?</strong> Return -1</span>
-        </div>
-      </section>
+    <footer class="site-footer" aria-label="Credits">
+      <p class="footer-thanks">Thank you for using BinaryLab — by Sneha</p>
     </footer>
   </div>
 
