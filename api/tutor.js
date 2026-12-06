@@ -80,8 +80,8 @@ function buildSystemInstruction(state, allowedInfo, card = CONCEPT_CARD, languag
   const maxIdx = card.array.length - 1;
   const finalStepLabel =
     card.finalIndex !== -1
-      ? `found at index ${card.finalIndex}`
-      : `target ${card.target} not found (low > high)`;
+      ? `found at index ${card.finalIndex} (return ${card.finalIndex})`
+      : `target ${card.target} not found (low > high) -> return -1 (never return the last inspected mid index)`;
 
   const baseLines = [
     'You are the "Teach, Don\'t Tell" AI Learning Companion for a single Binary Search Concept Card.',
@@ -131,8 +131,18 @@ function buildSystemInstruction(state, allowedInfo, card = CONCEPT_CARD, languag
     ].join('\n');
   }
 
+  const plainQuestionLine =
+    codeContext && !codeContext.hasCode && codeContext.customQuestion
+      ? [
+          '',
+          `LEARNER QUESTION / GOAL: "${codeContext.customQuestion}"`,
+          'Address this standard Binary Search question (e.g., finding the minimum element, handling absent targets with -1, or boundary variants) while enforcing the Socratic trace rules above.',
+        ]
+      : [];
+
   return [
     ...baseLines,
+    ...plainQuestionLine,
     'EVALUATION & TUTORING RULES:',
     `1. Classify as "correct" ONLY if the learner (considering conversation history) clearly provides ALL required elements: initial low=0 & high=${maxIdx}, every middle index/value and low/high update in the reference answer, ${finalStepLabel}, and ${card.middleElementsInspected} middle elements inspected.`,
     '2. If any required element is missing or incomplete, classify as "partial" and list every missing element in missingElements.',
@@ -237,7 +247,7 @@ function evaluateCodeRuleBased(code, codeLanguage, state = {}, card = CONCEPT_CA
         'loop/recursion condition',
       ],
       observedEvidence: `Submitted ${CODE_LANGUAGE_LABELS[codeLanguage] || codeLanguage} code did not implement Binary Search bounds or midpoint logic.`,
-      tutorMessage: buildCodeHintMessage(['bounds', 'midpoint'], codeLanguage, language, customQuestion),
+      tutorMessage: buildCodeHintMessage(['bounds', 'midpoint'], codeLanguage, language, customQuestion, card),
     };
   }
 
@@ -309,7 +319,7 @@ function evaluateCodeRuleBased(code, codeLanguage, state = {}, card = CONCEPT_CA
       classification: 'incorrect',
       missingElements,
       observedEvidence: `Code did not implement valid Binary Search steps (${missingElements.join('; ')}).`,
-      tutorMessage: buildCodeHintMessage(missingElements, codeLanguage, language, customQuestion),
+      tutorMessage: buildCodeHintMessage(missingElements, codeLanguage, language, customQuestion, card),
     };
   }
 
@@ -317,17 +327,31 @@ function evaluateCodeRuleBased(code, codeLanguage, state = {}, card = CONCEPT_CA
     classification: 'partial',
     missingElements,
     observedEvidence: `Code covered ${hits.join(', ')}, but needs attention on: ${missingElements.join('; ')}.`,
-    tutorMessage: buildCodeHintMessage(missingElements, codeLanguage, language, customQuestion),
+    tutorMessage: buildCodeHintMessage(missingElements, codeLanguage, language, customQuestion, card),
   };
 }
 
-function buildQuestionGuidance(customQuestion, language) {
+function buildQuestionGuidance(customQuestion, language, card = CONCEPT_CARD) {
   if (!customQuestion || !customQuestion.trim()) return '';
   const q = customQuestion.trim();
   const lower = q.toLowerCase();
 
   let topicTip = '';
-  if (/first\s+occurrence|leftmost|duplicate|lower\s+bound/i.test(lower)) {
+  if (/minimum|smallest|\bmin\b/i.test(lower)) {
+    topicTip =
+      language === 'hinglish'
+        ? `Sorted ascending array mein minimum element hamesha leftmost position par hota hai (target=${card.array[0]}). Agar array rotated sorted ho, toh array[mid] ko array[high] se compare karke minimum half ki taraf narrow karo.`
+        : language === 'hi'
+        ? `आरोही क्रम में क्रमबद्ध सरणी में न्यूनतम (minimum) तत्व सबसे बाएँ स्थान (target=${card.array[0]}) पर होता है। यदि सरणी rotated sorted हो, तो array[mid] की तुलना array[high] से करके खोज सीमा को छोटे भाग की ओर मोड़ें।`
+        : `In an ascending sorted array, the minimum element sits at the leftmost bound (value ${card.array[0]}). If the array is rotated sorted, compare array[mid] with array[high] to narrow toward the minimum half.`;
+  } else if (/absent|not\s+found|missing|-1|not\s+present/i.test(lower)) {
+    topicTip =
+      language === 'hinglish'
+        ? 'Yaad rakho: step-by-step check kiye gaye mid indices sirf probes hain. Jab low > high ho jaye aur target na mile, toh final return value -1 hoti hai (last mid nahi).'
+        : language === 'hi'
+        ? 'ध्यान रखें: प्रत्येक चरण में जांचे गए mid indices केवल मध्य जांच हैं। जब low > high हो जाए और लक्ष्य न मिले, तो अंतिम return मान -1 होता है (अंतिम mid नहीं)।'
+        : 'Remember that the mid indices checked during iterations are only intermediate probes. Once low > high without a match, Binary Search returns -1—never the last mid index.';
+  } else if (/first\s+occurrence|leftmost|duplicate|lower\s+bound/i.test(lower)) {
     topicTip =
       language === 'hinglish'
         ? 'First occurrence ke liye jab arr[mid] == target mile, tab index store karke high = mid - 1 se left half check karte raho.'
@@ -365,10 +389,10 @@ function buildQuestionGuidance(customQuestion, language) {
     : `Regarding your question ("${q}"): `;
 }
 
-function buildCodeHintMessage(missingElements, codeLanguage, language, customQuestion = '') {
+function buildCodeHintMessage(missingElements, codeLanguage, language, customQuestion = '', card = CONCEPT_CARD) {
   const firstGap = missingElements[0] || 'Binary Search bounds and midpoint';
   const langLabel = CODE_LANGUAGE_LABELS[codeLanguage] || 'Binary Search';
-  const qPrefix = buildQuestionGuidance(customQuestion, language);
+  const qPrefix = buildQuestionGuidance(customQuestion, language, card);
 
   if (language === 'hinglish') {
     return `${qPrefix}Aapka ${langLabel} code sahi direction mein hai, par ek cheez check karo: ${firstGap}. Socho ki jab range 1 element (low == high) tak narrow hoti hai ya target nahi milta, tab aapka code kya karega?`;
@@ -428,11 +452,14 @@ async function callGemini({ message, state, allowedInfo, history, card = CONCEPT
             ? [...parsed.missingElements, 'correct final index (0-based)']
             : ['correct final index (0-based)'];
         }
-      } else if (parsed.classification === 'correct' && /\b(?:found|located)\s+at\s+index\b/i.test(message)) {
+      } else if (
+        parsed.classification === 'correct' &&
+        (/\b(?:found|located)\s+at\s+index\b/i.test(message) || /\breturns?\s+(?:index\s+)?\d+\b/i.test(message))
+      ) {
         parsed.classification = 'partial';
         parsed.missingElements = Array.isArray(parsed.missingElements)
-          ? [...parsed.missingElements, `target ${card.target} is not present in the array`]
-          : [`target ${card.target} is not present in the array`];
+          ? [...parsed.missingElements, `target ${card.target} is not present -> return -1`]
+          : [`target ${card.target} is not present -> return -1`];
       }
     }
 
@@ -450,7 +477,7 @@ function buildLocalizedTutorMessage({ action, classification, card, language, ev
     if (hasCode && action === 'correct') {
       if (provider === 'gemini' && evaluationTutorMessage) return evaluationTutorMessage;
       const qNote = codeContext.customQuestion
-        ? `${buildQuestionGuidance(codeContext.customQuestion, 'en')}`
+        ? `${buildQuestionGuidance(codeContext.customQuestion, 'en', card)}`
         : '';
       return `${qNote}Well done! Your ${codeLangLabel} Binary Search implementation cleanly handles low/high bounds, integer midpoint calculation, +/-1 half-interval narrowing, loop termination, and edge cases.`;
     }
@@ -493,7 +520,7 @@ function buildLocalizedTutorMessage({ action, classification, card, language, ev
     }
 
     if (provider === 'fallback') {
-      if (hasCode && evaluationTutorMessage) return evaluationTutorMessage;
+      if ((hasCode || (codeContext && codeContext.customQuestion)) && evaluationTutorMessage) return evaluationTutorMessage;
       if (action === 'clarify') {
         return 'Kya aap apne specific steps bata sakte ho—kin indices se start karoge aur mid kaise choose aur update karoge?';
       }
@@ -545,7 +572,7 @@ function buildLocalizedTutorMessage({ action, classification, card, language, ev
     }
 
     if (provider === 'fallback') {
-      if (hasCode && evaluationTutorMessage) return evaluationTutorMessage;
+      if ((hasCode || (codeContext && codeContext.customQuestion)) && evaluationTutorMessage) return evaluationTutorMessage;
       if (action === 'clarify') {
         return 'क्या आप अपने चरणों को थोड़ा स्पष्ट कर सकते हैं—आप किन indices से शुरुआत करेंगे और सीमाएँ कैसे बदलेंगे?';
       }
@@ -737,6 +764,21 @@ function createTutorHandler(options = {}) {
           .map((item) => item.content);
         const evalText = customQuestion ? `${customQuestion}\n${message}` : message;
         evaluation = evaluateRuleBased(evalText, state, priorLearnerMessages, card);
+        if (
+          (customQuestion || /\b(minimum|smallest|\bmin\b|absent|not\s+found|-1)\b/i.test(message)) &&
+          (evaluation.classification === 'partial' ||
+            evaluation.classification === 'incorrect' ||
+            evaluation.classification === 'ambiguous_needs_clarification')
+        ) {
+          const qText = customQuestion || message.trim();
+          const guidance = buildQuestionGuidance(qText, language, card);
+          if (guidance) {
+            if (evaluation.classification === 'ambiguous_needs_clarification') {
+              evaluation.classification = 'partial';
+            }
+            evaluation.tutorMessage = `${guidance}Trace how low=0 and high=${card.array.length - 1} narrow via mid = Math.floor((low + high) / 2) for target ${card.target}.`;
+          }
+        }
       }
     }
 

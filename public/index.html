@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BinaryLab — The Socratic Binary Search Lab</title>
+  <title>BinaryLab — Teach, Don't Tell</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
@@ -16,14 +16,8 @@
   <div class="lab-shell">
     <header class="topbar">
       <div class="topbar-brand">
-        <div class="brand-logo" aria-hidden="true">
-          <svg viewBox="0 0 36 36" width="36" height="36" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <rect x="1.5" y="1.5" width="33" height="33" rx="8" stroke="currentColor" stroke-width="1.5" opacity="0.24" />
-            <rect x="6" y="15" width="6" height="8" rx="1.5" stroke="currentColor" stroke-width="1.5" opacity="0.55" />
-            <rect x="15" y="10" width="6" height="13" rx="1.5" fill="var(--pine-soft)" stroke="var(--pine)" stroke-width="1.6" />
-            <rect x="24" y="15" width="6" height="8" rx="1.5" stroke="currentColor" stroke-width="1.5" opacity="0.55" />
-            <path d="M18 6V8.5M18 25.5V28" stroke="var(--pine)" stroke-width="1.6" stroke-linecap="round" />
-          </svg>
+        <div class="brand-mark" aria-hidden="true">
+          <span>[mid]</span>
         </div>
         <div class="brand-copy">
           <div class="brand-title-row">
@@ -38,6 +32,7 @@
         <button type="button" class="nav-tab" data-view="dashboard" aria-pressed="false">Dashboard</button>
         <button type="button" class="nav-tab" data-view="modules" aria-pressed="false">Modules</button>
         <button type="button" class="nav-tab is-active" data-view="practice" aria-pressed="true">Practice</button>
+        <button type="button" class="nav-tab" data-view="feedback" aria-pressed="false">Feedback</button>
       </nav>
 
       <div class="topbar-controls">
@@ -71,7 +66,7 @@
           </button>
         </div>
         <p class="view-lead">
-          BinaryLab helps you master Binary Search without giving away the answer too early. Trace the midpoint by hand, test your logic against the 3-turn Socratic Logic Coach, and verify your implementation in Python, Java, C, or C++.
+          BinaryLab helps you master Binary Search without giving away the answer too early. Trace the midpoint by hand, test normal, minimum-element, or absent-target (<code>-1</code>) cases against the 3-turn Socratic Logic Coach, and check your Python, Java, C, or C++ code.
         </p>
 
         <div class="dashboard-grid">
@@ -91,25 +86,28 @@
             <span class="eyebrow">How It Works</span>
             <h3>3-Turn Socratic Flow</h3>
             <ol class="study-list">
-              <li>Enter your step-by-step trace or inspect the sorted array tiles with <code>L</code>, <code>M</code>, and <code>H</code> pointers.</li>
-              <li>Receive at most 1 neutral clarification and up to 2 progressive hints across 3 turns.</li>
+              <li>Trace the sorted array tiles with <code>L</code>, <code>M</code>, and <code>H</code> pointers or enter a custom array (2–100 items).</li>
+              <li>Receive at most 1 neutral clarification and up to 2 progressive hints across 3 turns, returning <code>-1</code> when absent.</li>
               <li>Review your understanding assessment (<code>Demonstrated Understanding</code>, <code>Developing</code>, or <code>Getting Started</code>) and share snapshots.</li>
             </ol>
           </article>
 
           <article class="study-card">
-            <span class="eyebrow">Quick Load</span>
+            <span class="eyebrow">Quick Presets</span>
             <h3>Practice Scenarios</h3>
-            <p class="study-copy">Jump into the Practice Lab with a curated array or customize up to 100 sorted values.</p>
+            <p class="study-copy">Load a classic trace, absent target (<code>-1</code>), minimum-element query, or unsorted auto-sort example.</p>
             <div class="study-actions">
-              <button type="button" class="btn btn-ghost btn-sm preset-load-btn" data-preset-array="3, 8, 12, 17, 23, 31, 38, 42, 56" data-preset-target="31">
-                Default (Target 31)
+              <button type="button" class="btn btn-ghost btn-sm preset-load-btn" data-preset-array="3, 8, 12, 17, 23, 31, 38, 42, 56" data-preset-target="31" data-preset-note="Loaded Default Target 31 ([3..56]).">
+                Default Target 31
               </button>
-              <button type="button" class="btn btn-ghost btn-sm preset-load-btn" data-preset-array="2, 7, 11, 18, 25, 34, 49" data-preset-target="20">
-                Absent Target (20)
+              <button type="button" class="btn btn-ghost btn-sm preset-load-btn" data-preset-array="3, 8, 12, 17, 23, 31, 38, 42, 56" data-preset-target="25" data-preset-note="Absent target loaded: 25 is not in the array -> final return value is -1 (never the last mid index).">
+                Absent Target (-1)
               </button>
-              <button type="button" class="btn btn-ghost btn-sm preset-load-btn" data-preset-array="4, 9, 15, 22, 28, 36, 44, 51, 63, 77" data-preset-target="4">
-                Left Boundary (4)
+              <button type="button" class="btn btn-ghost btn-sm preset-load-btn" data-preset-array="3, 8, 12, 17, 23, 31, 38, 42, 56" data-preset-target="3" data-preset-question="How does Binary Search locate the minimum element in a sorted array?" data-preset-note="Minimum element preset loaded (smallest element 3 at index 0) with a Logic Coach question.">
+                Minimum Element
+              </button>
+              <button type="button" class="btn btn-ghost btn-sm preset-load-btn" data-preset-array="42, 8, 56, 3, 31, 17, 23, 38, 12" data-preset-target="31">
+                Unsorted Auto-Sort
               </button>
             </div>
           </article>
@@ -133,12 +131,12 @@
         <div class="modules-grid">
           <article class="study-card">
             <span class="eyebrow">Module 01</span>
-            <h3>Sorted Precondition &amp; Bounds</h3>
+            <h3>Sorted Precondition &amp; Minimum Element</h3>
             <p class="study-copy">
-              Binary Search only works on monotonic/sorted sequences. Initialize <code>low = 0</code> and <code>high = n - 1</code> using 0-based indices.
+              Binary Search requires a sorted array. Bounds start at <code>low = 0</code> (where the minimum element sits in ascending order) and <code>high = n - 1</code>.
             </p>
-            <button type="button" class="btn btn-ghost btn-sm preset-load-btn" data-preset-array="3, 8, 12, 17, 23, 31, 38, 42, 56" data-preset-target="31">
-              Load Example in Practice
+            <button type="button" class="btn btn-ghost btn-sm preset-load-btn" data-preset-array="3, 8, 12, 17, 23, 31, 38, 42, 56" data-preset-target="3" data-preset-question="How does Binary Search find the minimum element in a sorted array?" data-preset-note="Loaded Module 01: finding minimum element (3) in a sorted array.">
+              Load Minimum Element Example
             </button>
           </article>
 
@@ -148,33 +146,80 @@
             <p class="study-copy">
               Compute an integer middle index via <code>Math.floor((low + high) / 2)</code> or <code>low + Math.floor((high - low) / 2)</code>. In Python, always use <code>// 2</code> instead of float <code>/ 2</code>.
             </p>
-            <button type="button" class="btn btn-ghost btn-sm preset-load-btn" data-preset-array="5, 12, 19, 24, 33, 41, 58, 72" data-preset-target="33">
+            <button type="button" class="btn btn-ghost btn-sm preset-load-btn" data-preset-array="5, 12, 19, 24, 33, 41, 58, 72" data-preset-target="33" data-preset-note="Loaded Module 02: even-length midpoint trace for target 33.">
               Trace Even-Length Array
             </button>
           </article>
 
           <article class="study-card">
             <span class="eyebrow">Module 03</span>
-            <h3>Narrowing Halves &amp; Termination</h3>
+            <h3>Absent Target &amp; Returning -1</h3>
             <p class="study-copy">
-              Always exclude <code>mid</code> on miss: set <code>low = mid + 1</code> when <code>target &gt; array[mid]</code>, and <code>high = mid - 1</code> when <code>target &lt; array[mid]</code>. Loop while <code>low &lt;= high</code>.
+              Each <code>mid</code> inspected is only a probe. When no match occurs and <code>low &gt; high</code>, the search stops and returns <code>-1</code>—never the last <code>mid</code> index.
             </p>
-            <button type="button" class="btn btn-ghost btn-sm preset-load-btn" data-preset-array="10, 20, 30, 40, 50, 60" data-preset-target="35">
-              Trace Missing Target
+            <button type="button" class="btn btn-ghost btn-sm preset-load-btn" data-preset-array="10, 20, 30, 40, 50, 60" data-preset-target="35" data-preset-note="Loaded Module 03: absent target 35 -> returns -1 after low > high.">
+              Trace Absent Target (-1)
             </button>
           </article>
 
           <article class="study-card">
             <span class="eyebrow">Module 04</span>
-            <h3>First Occurrence &amp; Variants</h3>
+            <h3>First Occurrence &amp; Code Variants</h3>
             <p class="study-copy">
-              When duplicates exist, save <code>mid</code> as a candidate answer on match and keep searching left (<code>high = mid - 1</code>). Use the Code Workbench custom question field to test your variant.
+              When duplicates exist, save <code>mid</code> as a candidate answer on match and keep searching left (<code>high = mid - 1</code>). Use the Code Workbench custom question field to ask any Binary Search question.
             </p>
-            <button type="button" class="btn btn-ghost btn-sm preset-load-btn" data-preset-array="2, 4, 4, 4, 9, 13, 18" data-preset-target="4">
+            <button type="button" class="btn btn-ghost btn-sm preset-load-btn" data-preset-array="2, 4, 4, 4, 9, 13, 18" data-preset-target="4" data-preset-question="How do I modify Binary Search for the first occurrence with duplicates?" data-preset-note="Loaded Module 04: duplicate array with first-occurrence question.">
               Load Duplicate Example
             </button>
           </article>
         </div>
+      </div>
+    </section>
+
+    <!-- Dedicated Feedback View -->
+    <section id="feedbackView" class="view-section hidden" aria-label="Visitor Feedback">
+      <div class="panel view-panel feedback-page-panel">
+        <div class="panel-header">
+          <div>
+            <span class="eyebrow">Share Suggestions</span>
+            <h2>Send Feedback to BinaryLab</h2>
+          </div>
+          <button type="button" class="btn btn-ghost btn-sm" data-switch-view="practice">
+            Back to Practice Lab
+          </button>
+        </div>
+        <p class="view-lead">
+          Found a helpful edge case, bug, or study feature idea? Send a note below to open a pre-filled email to <a id="feedbackEmailLink" class="feedback-email-fallback" href="mailto:snehaakumari26@gmail.com?subject=BinaryLab%20Feedback">snehaakumari26@gmail.com</a>.
+        </p>
+
+        <form id="feedbackForm" class="feedback-page-form" novalidate aria-label="Visitor feedback form">
+          <div class="field-group">
+            <label for="feedbackNameInput">Your Name (Optional)</label>
+            <input
+              id="feedbackNameInput"
+              type="text"
+              maxlength="80"
+              placeholder="e.g., Alex"
+            />
+          </div>
+          <div class="field-group">
+            <label for="feedbackMessageInput">Feedback or Suggestion</label>
+            <textarea
+              id="feedbackMessageInput"
+              rows="5"
+              maxlength="1200"
+              placeholder="Share what worked well or what could make BinaryLab even clearer..."
+            ></textarea>
+          </div>
+          <div class="feedback-actions">
+            <span id="feedbackStatus" class="feedback-status" aria-live="polite">
+              Opens your email app addressed to <code>snehaakumari26@gmail.com</code>
+            </span>
+            <button id="sendFeedbackBtn" type="submit" class="btn btn-primary">
+              Send Feedback...
+            </button>
+          </div>
+        </form>
       </div>
     </section>
 
@@ -266,12 +311,12 @@
         </section>
 
         <form id="tutorForm" class="trace-composer" novalidate>
-          <label for="learnerInput" class="sr-only">Explain your Binary Search trace</label>
+          <label for="learnerInput" class="sr-only">Explain your Binary Search trace or ask a question</label>
           <textarea
             id="learnerInput"
             name="message"
             rows="3"
-            placeholder="Trace how Binary Search locates 31 (initial low/high, each mid index & value, updates, final outcome, middle elements inspected)..."
+            placeholder="Trace how Binary Search locates 31 (initial low/high, each mid index & value, updates, final outcome or -1 if absent, middle elements inspected)..."
           ></textarea>
           <div class="composer-bar">
             <span class="composer-hint">Cmd/Ctrl + Enter or Enter to send · Shift+Enter for new line</span>
@@ -306,6 +351,23 @@
             Share Link
           </button>
         </div>
+
+        <div class="preset-strip" role="group" aria-label="Quick problem presets">
+          <button type="button" class="preset-pill preset-load-btn" data-preset-array="3, 8, 12, 17, 23, 31, 38, 42, 56" data-preset-target="31" data-preset-note="Default Target 31 loaded ([3, 8, 12, 17, 23, 31, 38, 42, 56]).">
+            Default Target 31
+          </button>
+          <button type="button" class="preset-pill preset-load-btn" data-preset-array="3, 8, 12, 17, 23, 31, 38, 42, 56" data-preset-target="25" data-preset-note="Absent target preset loaded: 25 is not in the array -> returns -1 after low > high.">
+            Absent Target (-1)
+          </button>
+          <button type="button" class="preset-pill preset-load-btn" data-preset-array="3, 8, 12, 17, 23, 31, 38, 42, 56" data-preset-target="3" data-preset-question="How does Binary Search find the minimum element in a sorted array?" data-preset-note="Minimum Element preset loaded: smallest item 3 at index 0, plus coach question ready.">
+            Minimum Element
+          </button>
+          <button type="button" class="preset-pill preset-load-btn" data-preset-array="42, 8, 56, 3, 31, 17, 23, 38, 12" data-preset-target="31">
+            Unsorted Auto-Sort
+          </button>
+        </div>
+
+        <p id="visualizerNotice" class="visualizer-notice hidden" aria-live="polite"></p>
 
         <div class="array-toolbar">
           <span id="arrayCaption" class="array-caption">Sorted Array (0-based indices 0–8)</span>
@@ -353,7 +415,7 @@
         <div class="task-block">
           <span class="eyebrow">Prompt</span>
           <p id="taskPrompt">
-            Explain how Binary Search locates 31: include initial low and high (0 and 8), each mid index and value, every low/high update, the final outcome, and the number of middle elements inspected.
+            Explain how Binary Search locates 31: include initial low and high (0 and 8), each mid index and value, every low/high update, the final outcome (index or -1 if absent), and the number of middle elements inspected.
           </p>
         </div>
 
@@ -397,20 +459,20 @@
           <summary>Learning Notes (Concept Card Reference)</summary>
           <div class="accordion-body notes-list">
             <div class="note-item">
-              <strong>Prerequisite &amp; Indexing</strong>
-              <p>Binary Search requires a sorted array. Indices span <code>0</code> to <code>array.length - 1</code> using 0-based indexing.</p>
+              <strong>Prerequisite &amp; Minimum Element</strong>
+              <p>Binary Search requires a sorted array (indices <code>0</code> to <code>array.length - 1</code>). In an ascending array, the minimum value is at index <code>0</code>.</p>
             </div>
             <div class="note-item">
               <strong>Middle Index Formula</strong>
-              <p>Compute <code>mid = Math.floor((low + high) / 2)</code> and inspect <code>array[mid]</code>.</p>
+              <p>Compute integer <code>mid = Math.floor((low + high) / 2)</code> and inspect <code>array[mid]</code>.</p>
             </div>
             <div class="note-item">
               <strong>Narrowing the Search Range</strong>
               <p>If <code>target &gt; array[mid]</code>, set <code>low = mid + 1</code>. If <code>target &lt; array[mid]</code>, set <code>high = mid - 1</code>.</p>
             </div>
             <div class="note-item">
-              <strong>Termination &amp; Inspection Count</strong>
-              <p>Stop when <code>array[mid] === target</code> (found) or when <code>low &gt; high</code> (absent). Count every <code>array[mid]</code> inspected.</p>
+              <strong>Termination &amp; Returning -1</strong>
+              <p>Return <code>mid</code> only when <code>array[mid] === target</code>. If <code>low &gt; high</code>, the target is absent and you must return <code>-1</code> (never the last <code>mid</code>).</p>
             </div>
           </div>
         </details>
@@ -438,11 +500,11 @@
         </div>
 
         <div class="code-question-group">
-          <label for="customQuestionInput">Custom Question / Goal (Optional)</label>
+          <label for="customQuestionInput">Binary Search Question / Goal (Optional — works with or without code)</label>
           <input
             id="customQuestionInput"
             type="text"
-            placeholder="e.g., How do I find the first occurrence, or why does my loop miss the target?"
+            placeholder="e.g., How do I find the minimum element, handle absent targets (-1), or avoid overflow?"
           />
         </div>
 
@@ -451,14 +513,14 @@
           <textarea
             id="codeEditor"
             class="code-editor"
-            rows="10"
+            rows="11"
             spellcheck="false"
             placeholder="Write your Binary Search solution in Python, Java, C, or C++ (or click 'Insert Starter Template')..."
           ></textarea>
         </div>
 
         <div class="composer-bar code-lab-footer">
-          <span class="composer-hint">Checks bounds, integer mid, ±1 updates, termination &amp; edge cases (uses 1 turn) · Cmd/Ctrl + Enter to check</span>
+          <span class="composer-hint">Checks bounds, integer mid, ±1 updates, termination &amp; -1 return (uses 1 turn) · Cmd/Ctrl + Enter to check</span>
           <button id="checkCodeBtn" type="button" class="btn btn-primary">
             Ask Logic Coach to Check Code
           </button>
@@ -466,68 +528,36 @@
       </section>
     </main>
 
-    <!-- Full-Width Bottom Footer Bar -->
-    <footer class="site-footer" aria-label="Feedback, Credits, and Binary Search Quick Reference">
-      <form id="feedbackForm" class="footer-col footer-feedback" novalidate aria-label="Visitor feedback form">
-        <div class="feedback-head">
-          <span class="eyebrow">Feedback</span>
-          <a
-            id="feedbackEmailLink"
-            class="feedback-email-fallback"
-            href="mailto:snehaakumari26@gmail.com?subject=BinaryLab%20Feedback"
-          >
-            snehaakumari26@gmail.com
-          </a>
-        </div>
-        <div class="feedback-fields">
-          <label for="feedbackNameInput" class="sr-only">Your name (optional)</label>
-          <input
-            id="feedbackNameInput"
-            type="text"
-            maxlength="80"
-            placeholder="Your name (optional)"
-          />
-          <label for="feedbackMessageInput" class="sr-only">Feedback message</label>
-          <textarea
-            id="feedbackMessageInput"
-            rows="2"
-            maxlength="1200"
-            placeholder="Send feedback or suggestions..."
-          ></textarea>
-        </div>
-        <div class="feedback-actions">
-          <span id="feedbackStatus" class="feedback-status" aria-live="polite">
-            Emails <code>snehaakumari26@gmail.com</code>
-          </span>
-          <button id="sendFeedbackBtn" type="submit" class="btn btn-primary btn-sm">
-            Send Feedback...
-          </button>
-        </div>
-      </form>
-
-      <div class="footer-col footer-credit">
+    <!-- Slim Bottom Footer Bar -->
+    <footer class="site-footer" aria-label="Credits, Quick Reference, and Feedback Link">
+      <div class="footer-credit">
         <p class="footer-thanks">Thank you for using BinaryLab — by Sneha</p>
         <p class="footer-subnote">Built for deliberate, step-by-step algorithmic thinking.</p>
       </div>
 
-      <section class="footer-col footer-quick-ref" aria-label="Binary Search Quick Reference">
-        <div class="quick-ref-head">
-          <span class="eyebrow">Binary Search Quick Reference</span>
-          <div class="quick-ref-badges">
-            <span class="ref-chip">Array: <strong id="refArraySize">9 items</strong></span>
-            <span class="ref-chip">Max checks: <strong id="refMaxChecks">4</strong></span>
-            <span class="ref-chip">Time: <strong>O(log n)</strong></span>
-            <span class="ref-chip">Space: <strong>O(1)</strong></span>
-          </div>
+      <section class="footer-quick-ref" aria-label="Binary Search Quick Reference">
+        <div class="quick-ref-badges">
+          <span class="ref-chip">Array: <strong id="refArraySize">9 items</strong></span>
+          <span class="ref-chip">Max checks: <strong id="refMaxChecks">4</strong></span>
+          <span class="ref-chip">Time: <strong>O(log n)</strong></span>
+          <span class="ref-chip">Space: <strong>O(1)</strong></span>
         </div>
         <div class="quick-ref-rules">
-          <span><strong>Target == Mid?</strong> Found</span>
+          <span><strong>Target == Mid?</strong> Return Mid</span>
           <span aria-hidden="true">|</span>
           <span><strong>Target &lt; Mid?</strong> High = Mid - 1</span>
           <span aria-hidden="true">|</span>
           <span><strong>Target &gt; Mid?</strong> Low = Mid + 1</span>
+          <span aria-hidden="true">|</span>
+          <span><strong>Low &gt; High?</strong> Return -1</span>
         </div>
       </section>
+
+      <div class="footer-feedback-link">
+        <button type="button" class="btn btn-ghost btn-sm" data-switch-view="feedback">
+          Send Feedback &rarr;
+        </button>
+      </div>
     </footer>
   </div>
 

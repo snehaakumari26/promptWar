@@ -960,3 +960,70 @@ test('Theme switcher: Light, Dark, and Read modes, normalization, CSS tokens, an
   assert.match(appJs, /localStorage/);
   assert.match(appJs, /data-theme/);
 });
+
+test('Absent target explicitly returns -1 (never last mid index) and minimum-element queries work cleanly', async () => {
+  // 1. Concept Card ground truth for absent target returns -1 clearly (3 probes -> low=5 > high=4 -> return -1)
+  const absentCard = createConceptCard({ array: [3, 8, 12, 17, 23, 31, 38, 42, 56], target: 25 });
+  assert.equal(absentCard.finalIndex, -1);
+  assert.equal(absentCard.returnValue, -1);
+  assert.equal(absentCard.middleElementsInspected, 3);
+  assert.match(absentCard.referenceAnswer, /return -1/i);
+  assert.match(absentCard.referenceAnswer, /low=5 > high=4/i);
+
+  // Reject falsely returning the last mid index (index 5) on an absent target
+  const wrongAbsentEval = evaluateRuleBased(
+    'low=0, high=8, mid=4, array[4]=23 set low=5. mid=6, array[6]=38 set high=5. mid=5, array[5]=31 set high=4. returns index 5, 3 middle elements inspected.',
+    createInitialState(),
+    [],
+    absentCard
+  );
+  assert.notEqual(wrongAbsentEval.classification, 'correct');
+
+  // Accept complete trace concluding not found -> return -1
+  const correctAbsentTrace =
+    'Start with low=0 and high=8. Iter 1: mid=4, array[4]=23, 25 > 23 so set low=5. Iter 2: low=5, high=8, mid=6, array[6]=38, 25 < 38 so set high=5. Iter 3: low=5, high=5, mid=5, array[5]=31, 25 < 31 so set high=4. Loop ends (low=5 > high=4), target not found -> return -1 after 3 middle elements inspected.';
+  const okAbsentEval = evaluateRuleBased(correctAbsentTrace, createInitialState(), [], absentCard);
+  assert.equal(okAbsentEval.classification, 'correct');
+
+  // 2. API handler for absent target preserves return -1 in Show Solution & rejects wrong return index
+  const fallbackHandler = tutorHandler.createTutorHandler({ apiKey: '' });
+  const absentShowRes = await invokeMockApi(fallbackHandler, {
+    body: {
+      message: '',
+      showSolution: true,
+      state: createInitialState(),
+      history: [],
+      problem: { array: [3, 8, 12, 17, 23, 31, 38, 42, 56], target: 25 },
+    },
+  });
+  assert.equal(absentShowRes.statusCode, 200);
+  assert.equal(absentShowRes.body.action, 'show_solution');
+  assert.match(absentShowRes.body.workedSolution, /return -1/i);
+  assert.equal(absentShowRes.body.summary.understandingLabel, UNDERSTANDING_LABELS.GETTING_STARTED);
+
+  // 3. Minimum element & plain Binary Search question handling
+  const minCard = createConceptCard({ array: [3, 8, 12, 17, 23, 31, 38, 42, 56], target: 3 });
+  assert.equal(minCard.finalIndex, 0);
+  assert.equal(minCard.returnValue, 0);
+
+  const minQuestionRes = await invokeMockApi(fallbackHandler, {
+    body: {
+      message: '',
+      customQuestion: 'How does Binary Search locate the minimum element in a sorted array?',
+      state: createInitialState(),
+      history: [],
+      problem: { array: [3, 8, 12, 17, 23, 31, 38, 42, 56], target: 3 },
+    },
+  });
+  assert.equal(minQuestionRes.statusCode, 200);
+  assert.equal(minQuestionRes.body.action, 'hint_1');
+  assert.match(minQuestionRes.body.tutorMessage, /minimum|leftmost|low = 0|array\[mid\]/i);
+
+  // 4. Dedicated Feedback tab, [mid] header mark, and preset buttons exist in UI
+  const html = fs.readFileSync(path.join(__dirname, '..', 'public', 'index.html'), 'utf8');
+  assert.match(html, /data-view="feedback"[^>]*>Feedback</);
+  assert.match(html, /id="feedbackView"/);
+  assert.match(html, /\[mid\]/);
+  assert.match(html, /Absent Target \(-1\)/);
+  assert.match(html, /Minimum Element/);
+});

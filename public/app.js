@@ -367,33 +367,45 @@
           low,
           mid,
           high,
+          nextLow: low,
+          nextHigh: high,
           discarded: foundDiscarded,
           found: true,
-          caption: `Iter ${iter}: low=${low}, high=${high}, mid=${mid}, array[${mid}]=${midVal} -> Target found at index ${mid} (${iter} middle element${iter === 1 ? '' : 's'} inspected).`,
+          caption: `Iter ${iter}: low=${low}, high=${high}, mid=${mid}, array[${mid}]=${midVal} -> Target found at index ${mid} (return ${mid}; ${iter} middle element${iter === 1 ? '' : 's'} inspected).`,
         };
         break;
       }
 
       if (target > midVal) {
         const nextLow = mid + 1;
+        const loopEnds = nextLow > high;
         steps[iter] = {
           low,
           mid,
           high,
+          nextLow,
+          nextHigh: high,
           discarded,
           found: false,
-          caption: `Iter ${iter}: low=${low}, high=${high}, mid=${mid}, array[${mid}]=${midVal} -> ${target} > ${midVal}, set low=${nextLow}.`,
+          caption: loopEnds
+            ? `Iter ${iter}: low=${low}, high=${high}, mid=${mid}, array[${mid}]=${midVal} -> ${target} > ${midVal}, set low=${nextLow}. Loop ends (low=${nextLow} > high=${high}) -> Target not found, return -1.`
+            : `Iter ${iter}: low=${low}, high=${high}, mid=${mid}, array[${mid}]=${midVal} -> ${target} > ${midVal}, set low=${nextLow}.`,
         };
         low = nextLow;
       } else {
         const nextHigh = mid - 1;
+        const loopEnds = low > nextHigh;
         steps[iter] = {
           low,
           mid,
           high,
+          nextLow: low,
+          nextHigh,
           discarded,
           found: false,
-          caption: `Iter ${iter}: low=${low}, high=${high}, mid=${mid}, array[${mid}]=${midVal} -> ${target} < ${midVal}, set high=${nextHigh}.`,
+          caption: loopEnds
+            ? `Iter ${iter}: low=${low}, high=${high}, mid=${mid}, array[${mid}]=${midVal} -> ${target} < ${midVal}, set high=${nextHigh}. Loop ends (low=${low} > high=${nextHigh}) -> Target not found, return -1.`
+            : `Iter ${iter}: low=${low}, high=${high}, mid=${mid}, array[${mid}]=${midVal} -> ${target} < ${midVal}, set high=${nextHigh}.`,
         };
         high = nextHigh;
       }
@@ -404,7 +416,7 @@
   }
 
   function buildWelcomePrompt(problem) {
-    return `Walk me through how Binary Search locates ${problem.target} in ${JSON.stringify(problem.array)}. Include your initial low/high, each mid index & value, low/high updates, final outcome, and how many middle elements are inspected.`;
+    return `Walk me through how Binary Search locates ${problem.target} in ${JSON.stringify(problem.array)}. Include your initial low/high, each mid index & value, low/high updates, final outcome (index or -1 if absent), and how many middle elements are inspected.`;
   }
 
   function createFreshState() {
@@ -444,8 +456,10 @@
     dashboard: document.getElementById('dashboardView'),
     modules: document.getElementById('modulesView'),
     practice: document.getElementById('practiceView'),
+    feedback: document.getElementById('feedbackView'),
   };
   const dashRunSummaryEl = document.getElementById('dashRunSummary');
+  const visualizerNoticeEl = document.getElementById('visualizerNotice');
 
   const chatLogEl = document.getElementById('chatLog');
   const tutorFormEl = document.getElementById('tutorForm');
@@ -518,6 +532,19 @@
   const sharedBannerMetaEl = document.getElementById('sharedBannerMeta');
   const exitShareBtnEl = document.getElementById('exitShareBtn');
 
+  function showVisualizerNotice(text, isWarning = false) {
+    if (!visualizerNoticeEl) return;
+    if (!text) {
+      visualizerNoticeEl.textContent = '';
+      visualizerNoticeEl.classList.add('hidden');
+      visualizerNoticeEl.classList.remove('is-warning');
+      return;
+    }
+    visualizerNoticeEl.textContent = text;
+    visualizerNoticeEl.classList.toggle('is-warning', isWarning);
+    visualizerNoticeEl.classList.remove('hidden');
+  }
+
   function showCustomFeedback(text, isWarning = false) {
     if (!text) {
       customProblemFeedbackEl.textContent = '';
@@ -548,8 +575,8 @@
       refMaxChecksEl.textContent = String(Math.floor(Math.log2(arr.length)) + 1);
     }
 
-    taskPromptEl.textContent = `Explain how Binary Search locates ${target}: include initial low and high (0 and ${maxIdx}), each mid index and value, every low/high update, the final outcome, and the number of middle elements inspected.`;
-    learnerInputEl.placeholder = `Trace how Binary Search locates ${target} (initial low/high, each mid index & value, updates, final outcome, middle elements inspected)...`;
+    taskPromptEl.textContent = `Explain how Binary Search locates ${target}: include initial low and high (0 and ${maxIdx}), each mid index and value, every low/high update, the final outcome (index or -1 if absent), and the number of middle elements inspected.`;
+    learnerInputEl.placeholder = `Trace how Binary Search locates ${target} (initial low/high, each mid index & value, updates, final outcome or -1 if absent, middle elements inspected)...`;
 
     const isCompact = arr.length > 15;
     arrayGridEl.classList.toggle('is-compact', isCompact);
@@ -600,7 +627,9 @@
     visualTraceSteps = computeVisualTraceSteps(arr, target);
     const iterKeys = Object.keys(visualTraceSteps).map(Number);
     const midPath = iterKeys.map((k) => visualTraceSteps[k].mid).join(' → ');
-    visualTracePathEl.textContent = midPath ? `mid = ${midPath}` : '';
+    const lastStep = iterKeys.length > 0 ? visualTraceSteps[iterKeys[iterKeys.length - 1]] : null;
+    const outcomeTag = lastStep && lastStep.found ? `return ${lastStep.mid}` : 'return -1 (not found)';
+    visualTracePathEl.textContent = midPath ? `mid = ${midPath} · ${outcomeTag}` : '';
 
     traceButtonsEl.innerHTML = '';
     iterKeys.forEach((iterNum) => {
@@ -1228,6 +1257,7 @@
       isCustom: parsed.isCustom,
     };
     showCustomFeedback(parsed.reason, parsed.usedFallback || parsed.wasUnsorted);
+    showVisualizerNotice(parsed.reason, parsed.usedFallback || parsed.wasUnsorted);
     startNewRun();
   });
 
@@ -1235,7 +1265,9 @@
     activeProblem = createDefaultProblem();
     customArrayInputEl.value = '';
     customTargetInputEl.value = '';
-    showCustomFeedback('Reset to default problem ([3, 8, 12, 17, 23, 31, 38, 42, 56], target 31).', false);
+    const resetMsg = 'Reset to default problem ([3, 8, 12, 17, 23, 31, 38, 42, 56], target 31).';
+    showCustomFeedback(resetMsg, false);
+    showVisualizerNotice(resetMsg, false);
     startNewRun();
   });
 
@@ -1375,15 +1407,29 @@
     btn.addEventListener('click', () => {
       const rawArr = btn.dataset.presetArray || '';
       const rawTgt = btn.dataset.presetTarget || '';
-      if (customArrayInputEl) customArrayInputEl.value = rawArr;
-      if (customTargetInputEl) customTargetInputEl.value = rawTgt;
+      const presetQuestion = btn.dataset.presetQuestion || '';
+      const presetNote = btn.dataset.presetNote || '';
+
       const parsed = parseCustomProblemInputs(rawArr, rawTgt);
+      if (customArrayInputEl) {
+        customArrayInputEl.value = parsed.sortedArray ? parsed.sortedArray.join(', ') : rawArr;
+      }
+      if (customTargetInputEl) {
+        customTargetInputEl.value = rawTgt;
+      }
+      if (customQuestionInputEl) {
+        customQuestionInputEl.value = presetQuestion;
+      }
+
       activeProblem = {
         array: parsed.array,
         target: parsed.target,
         isCustom: parsed.isCustom,
       };
-      showCustomFeedback(parsed.reason, parsed.usedFallback || parsed.wasUnsorted);
+      const noticeText = presetNote || parsed.reason;
+      const isWarn = parsed.usedFallback || parsed.wasUnsorted;
+      showCustomFeedback(noticeText, isWarn);
+      showVisualizerNotice(noticeText, isWarn);
       switchView('practice');
       startNewRun();
     });
