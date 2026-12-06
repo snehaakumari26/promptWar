@@ -435,6 +435,17 @@
 
   // Post-reveal Visual Trace state
   let activeTraceIter = null;
+  let latestShareSnapshot = null;
+
+  const navTabEls = Array.from(document.querySelectorAll('.nav-tab'));
+  const switchViewBtnEls = Array.from(document.querySelectorAll('[data-switch-view]'));
+  const presetLoadBtnEls = Array.from(document.querySelectorAll('.preset-load-btn'));
+  const viewSectionEls = {
+    dashboard: document.getElementById('dashboardView'),
+    modules: document.getElementById('modulesView'),
+    practice: document.getElementById('practiceView'),
+  };
+  const dashRunSummaryEl = document.getElementById('dashRunSummary');
 
   const chatLogEl = document.getElementById('chatLog');
   const tutorFormEl = document.getElementById('tutorForm');
@@ -501,6 +512,7 @@
   const shareToastTextEl = document.getElementById('shareToastText');
   const shareUrlOutputEl = document.getElementById('shareUrlOutput');
   const dismissShareToastBtnEl = document.getElementById('dismissShareToastBtn');
+  const shareCurrentBtnEl = document.getElementById('shareCurrentBtn');
 
   const sharedBannerEl = document.getElementById('sharedBanner');
   const sharedBannerMetaEl = document.getElementById('sharedBannerMeta');
@@ -557,20 +569,20 @@
       btn.setAttribute('role', 'cell');
       btn.setAttribute('aria-label', `Index ${idx}, value ${val}`);
 
-      const idxSpan = document.createElement('span');
-      idxSpan.className = 'tile-idx';
-      idxSpan.textContent = String(idx);
-
       const valSpan = document.createElement('span');
       valSpan.className = 'tile-val';
       valSpan.textContent = String(val);
+
+      const idxSpan = document.createElement('span');
+      idxSpan.className = 'tile-idx';
+      idxSpan.textContent = String(idx);
 
       const markers = document.createElement('span');
       markers.className = 'tile-markers';
       markers.setAttribute('aria-hidden', 'true');
 
-      btn.appendChild(idxSpan);
       btn.appendChild(valSpan);
+      btn.appendChild(idxSpan);
       btn.appendChild(markers);
 
       btn.addEventListener('click', () => {
@@ -678,6 +690,7 @@
     }
 
     if (role === 'tutor' && shareSnapshot) {
+      latestShareSnapshot = shareSnapshot;
       const shareBtn = document.createElement('button');
       shareBtn.type = 'button';
       shareBtn.className = 'share-link-btn';
@@ -761,7 +774,23 @@
     codeEditorEl.disabled = disabled;
     insertTemplateBtnEl.disabled = disabled;
     checkCodeBtnEl.disabled = disabled;
+
+    if (dashRunSummaryEl) {
+      const len = activeProblem.array.length;
+      const tgt = activeProblem.target;
+      const activeTurn = runState.ended ? runState.turnCount : Math.min(MAX_TURNS, runState.turnCount + 1);
+      const statusText = runState.ended
+        ? `Run complete (${runState.understandingLabel || 'Assessed'}).`
+        : `Turn ${activeTurn} of ${MAX_TURNS} active (${MAX_HINTS - runState.hintsUsed} hints left).`;
+      dashRunSummaryEl.textContent = `${statusText} Active array has ${len} sorted items with target ${tgt}.`;
+    }
   }
+
+  const MARKER_TITLES = {
+    L: 'Low pointer',
+    M: 'Mid pointer',
+    H: 'High pointer',
+  };
 
   function renderTileMarkers(tileEl, markers) {
     const container = tileEl.querySelector('.tile-markers');
@@ -770,6 +799,7 @@
       const pill = document.createElement('span');
       pill.className = `marker-pill marker-${marker}`;
       pill.textContent = marker;
+      pill.title = MARKER_TITLES[marker] || marker;
       container.appendChild(pill);
     }
   }
@@ -1029,6 +1059,7 @@
     isSubmitting = false;
     scratchpadMarks = { L: null, M: null, H: null };
     activeTraceIter = null;
+    latestShareSnapshot = null;
 
     renderProblemCard();
     chatLogEl.innerHTML = '';
@@ -1065,6 +1096,7 @@
     isSubmitting = false;
     scratchpadMarks = { L: null, M: null, H: null };
     activeTraceIter = null;
+    latestShareSnapshot = null;
 
     renderProblemCard();
     chatLogEl.innerHTML = '';
@@ -1313,6 +1345,67 @@
   checkCodeBtnEl.addEventListener('click', () => {
     triggerCodeCheck();
   });
+
+  function switchView(viewName) {
+    const targetView = viewSectionEls[viewName] ? viewName : 'practice';
+    Object.entries(viewSectionEls).forEach(([name, el]) => {
+      if (!el) return;
+      el.classList.toggle('hidden', name !== targetView);
+    });
+    navTabEls.forEach((tab) => {
+      const isSelected = tab.dataset.view === targetView;
+      tab.classList.toggle('is-active', isSelected);
+      tab.setAttribute('aria-pressed', String(isSelected));
+    });
+  }
+
+  navTabEls.forEach((tab) => {
+    tab.addEventListener('click', () => {
+      switchView(tab.dataset.view);
+    });
+  });
+
+  switchViewBtnEls.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      switchView(btn.dataset.switchView);
+    });
+  });
+
+  presetLoadBtnEls.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const rawArr = btn.dataset.presetArray || '';
+      const rawTgt = btn.dataset.presetTarget || '';
+      if (customArrayInputEl) customArrayInputEl.value = rawArr;
+      if (customTargetInputEl) customTargetInputEl.value = rawTgt;
+      const parsed = parseCustomProblemInputs(rawArr, rawTgt);
+      activeProblem = {
+        array: parsed.array,
+        target: parsed.target,
+        isCustom: parsed.isCustom,
+      };
+      showCustomFeedback(parsed.reason, parsed.usedFallback || parsed.wasUnsorted);
+      switchView('practice');
+      startNewRun();
+    });
+  });
+
+  if (shareCurrentBtnEl) {
+    shareCurrentBtnEl.addEventListener('click', () => {
+      const snapshotToShare = latestShareSnapshot || {
+        array: activeProblem.array,
+        target: activeProblem.target,
+        learnerPrompt: '',
+        tutorResponse: buildWelcomePrompt(activeProblem),
+        actionTag: null,
+        language: selectedLanguage,
+        codeLanguage: null,
+        customQuestion: '',
+        understandingLabel: null,
+        workedSolution: null,
+      };
+      copyShareSnapshot(snapshotToShare, shareCurrentBtnEl);
+    });
+  }
 
   dismissShareToastBtnEl.addEventListener('click', () => {
     hideShareToast();
