@@ -1780,8 +1780,10 @@ code {
   border-radius: var(--radius);
   box-shadow: var(--shadow-panel);
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
+  gap: 3px;
   text-align: center;
   min-width: 0;
   max-width: 100%;
@@ -1789,9 +1791,15 @@ code {
 
 .footer-thanks {
   margin: 0;
-  font-size: 0.86rem;
+  font-size: 0.88rem;
   font-weight: 700;
   color: var(--pine);
+}
+
+.footer-subnote {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--ink-muted);
 }
 
 .concept-rules-box {
